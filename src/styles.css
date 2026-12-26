@@ -133,3 +133,29 @@ main button.go,main button.go:hover:not(:disabled){background:var(--c,var(--acce
 .chips button{color:var(--c,var(--accent))}.chips [aria-pressed=true],.chips [aria-pressed=true]:hover:not(:disabled){background:var(--c,var(--accent));color:#fff}
 /* once files are chosen the drop box becomes a slim "add more" bar */
 .drop:has(+ .files){flex-direction:row;justify-content:center;padding:10px;margin-bottom:8px}.drop:has(+ .files) svg{width:18px;height:18px}
+/* Document backgrounds */
+body{background:var(--bg) url(/bg-light.svg)}
+.start::before{background:var(--brand) url(/bg-dark.svg);height:280px}.hero{background:var(--brand) url(/bg-dark.svg)}
+main:not(.start,.about) .head{background:url(/bg-dark.svg) right -30px top -20px/260px,var(--c,var(--brand))}
+/* Navbar */
+.top{height:64px;gap:12px;padding:0 20px;background:var(--brand);box-shadow:0 2px 12px #0d3b3440}
+.brand{flex:none}.brand>svg{width:34px;height:34px;padding:6px;border-radius:9px;background:#fff;color:var(--brand)}.foot .brand>svg{width:30px;height:30px}
+.top nav{gap:2px}.group>button{padding:8px 10px;border-radius:8px}.drop-menu{top:calc(100% + 12px);min-width:248px}.drop-menu a{padding:9px 11px}
+.about-link{flex:none;padding:8px 12px;border-radius:8px}.about-link:hover{background:#ffffff1a}
+.top .searchbox{flex:1 1 150px;min-width:0;max-width:280px}.top .search{border-radius:999px;padding:0 14px}
+.drawer-links{display:none}
+@media(min-width:1181px) and (max-width:1260px){.top{padding:0 12px;gap:6px}.brand span{display:none}.group>button{padding:8px 7px;font-size:13px}}
+@media(max-width:1180px){
+.top .searchbox{margin-left:auto;max-width:360px}.about-link{display:none}
+.top .burger{display:grid;place-items:center;flex:none;width:40px;height:40px;padding:0;border-radius:9px;background:#ffffff1a;color:#fff}
+.top nav{top:64px;left:auto;right:0;width:min(360px,100%);height:calc(100dvh - 64px);max-height:none;gap:4px;padding:12px;background:var(--sheet);border:0;box-shadow:var(--float)}
+.top nav.show{display:flex;animation:slide .18s ease}
+.top .group>button{display:flex;justify-content:space-between;align-items:center;width:100%;padding:12px 14px;font-size:15px;color:var(--ink);background:color-mix(in srgb,var(--c) 8%,white);border-left:4px solid var(--c);box-shadow:none}
+.top .group>button:hover:not(:disabled),.top .group>button[aria-expanded=true]{background:color-mix(in srgb,var(--c) 16%,white);box-shadow:none}.top .group>button.current{color:var(--c)}
+.drop-menu{position:static;min-width:0;border:0;box-shadow:none;max-height:none;padding:4px 0 4px 8px}.drop-menu a{padding:11px}
+.drawer-links{display:flex;gap:8px;margin-top:8px}.drawer-links a{flex:1;padding:11px;text-align:center;border:1px solid var(--control);border-radius:8px;text-decoration:none;font-weight:600;color:var(--ink)}}
+@media(max-width:640px){.top{padding:0 10px;gap:8px}.brand span{display:none}.top .searchbox{flex:1;max-width:none}.top .results{position:fixed;top:66px;left:8px;right:8px;width:auto}.start::before{height:330px}}
+@keyframes slide{from{opacity:0;transform:translateX(24px)}}
+/* search results inside the dark bar stay readable */
+.top .results button{color:var(--ink)}
+@media(max-width:1180px){.top .burger{order:3}}

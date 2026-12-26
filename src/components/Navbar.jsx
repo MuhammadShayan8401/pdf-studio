@@ -33,7 +33,7 @@ export default function Navbar({ current, onPick }) {
 
   return <header className="top" ref={bar}>
     <a className="brand" href="#home" onClick={close}><Icon name="logo" size={22} /><span>PDF Studio</span></a>
-    <button className="burger" aria-expanded={mobile} onClick={() => setMobile(!mobile)}>Tools</button>
+    <button className="burger" aria-label={mobile ? 'Close menu' : 'Open menu'} aria-expanded={mobile} onClick={() => { setMobile(!mobile); setOpen(null) }}><Icon name={mobile ? 'close' : 'menu'} size={22} /></button>
     <nav aria-label="Tools" className={mobile ? 'show' : ''}>
       {SECTIONS.map(([title, items]) => <div key={title} className="group" style={{ '--c': COLORS[title] }} onKeyDown={e => { if (e.key === 'ArrowDown' && open !== title) { e.preventDefault(); setOpen(title) } else if (open === title) onArrows(e) }}>
         <button aria-expanded={open === title} className={items.some(i => i.key === headOf(current)) ? 'current' : ''} onClick={() => setOpen(open === title ? null : title)}>{title}</button>
@@ -41,6 +41,7 @@ export default function Navbar({ current, onPick }) {
           {items.map(i => <a key={i.key} href={i.href} onClick={close} aria-current={i.key === headOf(current) ? 'page' : undefined}><Icon name={i.key} />{i.name}</a>)}
         </div>}
       </div>)}
+      <div className="drawer-links"><a href="#tools" onClick={close}>All tools</a><a href="#about" onClick={close}>About</a></div>
     </nav>
     <a className="about-link" href="#about" onClick={close}>About</a>
     <div className="searchbox" onKeyDown={onArrows} onBlur={e => { if (!e.currentTarget.contains(e.relatedTarget)) setFocused(false) }}>

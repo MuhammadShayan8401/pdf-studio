@@ -1,6 +1,7 @@
 // Hand-drawn on a 24px grid. DOC is the shared page outline.
 const DOC = 'M6 3h8l4 4v14H6z'
 const P = {
+  menu: 'M4 7h16M4 12h16M4 17h16', close: 'M6 6l12 12M18 6 6 18',
   workflow: 'M4 4h6v5H4zM14 15h6v5h-6zM7 9v8h7m-3-3 3 3-3 3', qrcode: 'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h3v3h-3zM20 14v6h-6', star: 'M12 3l2.700 5.600 6.100.900-4.400 4.300 1 6.100L12 17l-5.400 2.900 1-6.100L3.200 9.500l6.100-.900z',
   'ai-connect': 'M9 3v5M15 3v5M6 8h12v4a6 6 0 0 1-12 0zM12 18v3',
   bulkfill: 'M4 4h10v6H4zM4 14h10v6H4zM17 7h3v10h-3m0 0 2-2m-2 2 2 2',

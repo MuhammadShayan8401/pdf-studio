@@ -1,5 +1,7 @@
 import { defineConfig, loadEnv } from 'vite'
 import { POST } from './api/gemini.js'
+import { GET as lowa } from './api/lowa.js'
+import { Readable } from 'node:stream'
 import react from '@vitejs/plugin-react'
 
 // Same headers as vercel.json, for local runs
@@ -28,12 +30,18 @@ const api = {
   }
 }
 
+// same handling of the two large LibreOffice files as on Vercel
+const office = server => server.middlewares.use(async (req, res, next) => {
+  const file = req.url.match(/^\/lowa\/(soffice\.(?:wasm|data))(?:\?|$)/)?.[1]
+  if (!file) return next()
+  const out = await lowa(new Request(`http://local/api/lowa?file=${file}`))
+  res.writeHead(out.status, { ...Object.fromEntries(out.headers), 'Cross-Origin-Embedder-Policy': 'require-corp' })
+  Readable.fromWeb(out.body).pipe(res)
+})
+
 export default defineConfig({
-  plugins: [react(), api, { name: 'office-headers', configureServer: isolate, configurePreviewServer: isolate }],
-  server: { proxy: { '/lowa': { target: 'https://cdn.zetaoffice.net', changeOrigin: true, rewrite: path => path.replace('/lowa', '/zetaoffice_latest'),
-    // the CDN can label an uncompressed file as Brotli, which the browser then fails to decode
-    headers: { 'accept-encoding': 'identity' },
-    configure: proxy => proxy.on('proxyRes', (res, req) => { if (/\.(wasm|data)(\?|$)/.test(req.url)) delete res.headers['content-encoding'] })
+  plugins: [react(), api, { name: 'office-files', configureServer: office, configurePreviewServer: office }, { name: 'office-headers', configureServer: isolate, configurePreviewServer: isolate }],
+  server: { proxy: { '/lowa': { target: 'https://cdn.zetaoffice.net', changeOrigin: true, rewrite: path => path.replace('/lowa', '/zetaoffice_latest')
   } } },
   optimizeDeps: { exclude: ['mupdf'] },
   build: { target: 'esnext', rollupOptions: { input: ['index.html', 'share.html'] } },
