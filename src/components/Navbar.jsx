@@ -14,7 +14,11 @@ export default function Navbar({ current, onPick }) {
   const [open, setOpen] = useState(null) // heading whose dropdown is showing
   const [mobile, setMobile] = useState(false)
   const [focused, setFocused] = useState(false)
-  const bar = useRef(null), input = useRef(null)
+  const bar = useRef(null), input = useRef(null), timer = useRef(null)
+  // with a mouse on a wide screen, menus open on hover; touch and keyboard keep using click
+  const hovers = () => matchMedia('(hover: hover) and (min-width: 1181px)').matches
+  const enter = title => e => { if (e.pointerType !== 'mouse' || !hovers()) return; clearTimeout(timer.current); setFocused(false); setOpen(title) }
+  const leave = e => { if (e.pointerType !== 'mouse' || !hovers()) return; timer.current = setTimeout(() => setOpen(null), 160) }
   const q = query.trim().toLowerCase()
   const found = q ? ITEMS.filter(t => `${t.name} ${t.key} ${t.words ?? ''}`.toLowerCase().includes(q)).slice(0, 8) : []
   const close = () => { setOpen(null); setMobile(false); setQuery(''); setFocused(false) }
@@ -32,11 +36,11 @@ export default function Navbar({ current, onPick }) {
   }, [])
 
   return <header className="top" ref={bar}>
-    <a className="brand" href="#home" onClick={close}><Icon name="logo" size={22} /><span>PDF Studio</span></a>
+    <a className="brand" href="#home" onClick={close}><img src="/favicon.svg" alt="" width="34" height="34" /><span>PDF Studio</span></a>
     <button className="burger" aria-label={mobile ? 'Close menu' : 'Open menu'} aria-expanded={mobile} onClick={() => { setMobile(!mobile); setOpen(null) }}><Icon name={mobile ? 'close' : 'menu'} size={22} /></button>
     <nav aria-label="Tools" className={mobile ? 'show' : ''}>
-      {SECTIONS.map(([title, items]) => <div key={title} className="group" style={{ '--c': COLORS[title] }} onKeyDown={e => { if (e.key === 'ArrowDown' && open !== title) { e.preventDefault(); setOpen(title) } else if (open === title) onArrows(e) }}>
-        <button aria-expanded={open === title} className={items.some(i => i.key === headOf(current)) ? 'current' : ''} onClick={() => setOpen(open === title ? null : title)}>{title}</button>
+      {SECTIONS.map(([title, items]) => <div key={title} className="group" onPointerEnter={enter(title)} onPointerLeave={leave} style={{ '--c': COLORS[title] }} onKeyDown={e => { if (e.key === 'ArrowDown' && open !== title) { e.preventDefault(); setOpen(title) } else if (open === title) onArrows(e) }}>
+        <button aria-expanded={open === title} className={items.some(i => i.key === headOf(current)) ? 'current' : ''} onClick={e => setOpen(open === title && !(e.detail && hovers()) ? null : title)}>{title}</button>
         {open === title && <div className="drop-menu">
           {items.map(i => <a key={i.key} href={i.href} onClick={close} aria-current={i.key === headOf(current) ? 'page' : undefined}><Icon name={i.key} />{i.name}</a>)}
         </div>}

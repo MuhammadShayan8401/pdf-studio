@@ -182,3 +182,11 @@ button{border-radius:10px}button.go{box-shadow:0 1px 2px #0003,inset 0 1px 0 #ff
 .foot h2{color:var(--gold);text-transform:uppercase;font-size:12px;letter-spacing:.08em}.foot nav a{color:#e3efec}
 @media(max-width:640px){.start{padding-top:36px}.start h1{font-size:30px}.start::before{height:350px}.tiles{margin-top:32px}}
 @media(prefers-reduced-motion:reduce){.tiles section:hover{transform:none}}
+/* Logo matches the favicon; hover feedback in the navbar */
+.brand>img{display:block;border-radius:8px;box-shadow:0 0 0 1px #ffffff40}.brand>img+span{margin-left:1px}
+.group:has(>[aria-expanded=true])::after{content:"";position:absolute;top:100%;left:0;right:0;height:14px}
+.group>button,.about-link,.drop-menu a,.drop-menu svg,.brand>img{transition:background-color .15s,box-shadow .15s,color .15s,transform .15s}
+.brand:hover>img{transform:scale(1.08)}.about-link:hover{box-shadow:inset 0 -3px 0 var(--gold)}
+@media(hover:hover){.top .group>button:hover:not(:disabled){box-shadow:inset 0 -3px 0 var(--c);background:#ffffff1f}
+.drop-menu a:hover{background:color-mix(in srgb,var(--c) 11%,white);color:var(--c)}.drop-menu a:hover svg{transform:scale(1.18)}}
+@media(max-width:1180px) and (hover:hover){.top .group>button:hover:not(:disabled){background:color-mix(in srgb,var(--c) 16%,white);box-shadow:none}}
