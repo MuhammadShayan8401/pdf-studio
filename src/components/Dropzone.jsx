@@ -3,7 +3,8 @@ import Icon from './Icon.jsx'
 
 export default function Dropzone({ accept, multiple, camera, hideList, files, onFiles }) {
   const [dragged, setDragged] = useState(null)
-  const add = list => onFiles(multiple ? [...files, ...list] : list)
+  const same = (a, b) => a.name === b.name && a.size === b.size && a.lastModified === b.lastModified
+  const add = list => onFiles(multiple ? [...files, ...list.filter(f => !files.some(x => same(x, f)))] : list)
   const move = (from, to) => {
     if (from === null || to < 0 || to >= files.length) return
     const next = [...files]

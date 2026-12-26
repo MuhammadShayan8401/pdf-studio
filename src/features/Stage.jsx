@@ -40,7 +40,7 @@ export default function Stage({ tool, file, options, set }) {
       onPointerDown={tool === 'watermark' ? e => { grab('mark')(e); const r = box.current.getBoundingClientRect(); set('wmX', (e.clientX - r.left) / r.width); set('wmY', (e.clientY - r.top) / r.height) } : undefined}>
       <img src={view.url} alt={`Preview of page ${page + 1}`} draggable="false" />
       {tool === 'crop' && <div className="keep" style={{ left: pct(margin.left), right: pct(margin.right), top: pct(margin.top), bottom: pct(margin.bottom) }}>
-        {['left', 'right', 'top', 'bottom'].map(side => <span key={side} className={side} role="slider" tabIndex="0" aria-label={`${side} margin in mm`} aria-valuenow={options[side]}
+        {['left', 'right', 'top', 'bottom'].map(side => <span key={side} className={`h-${side}`} role="slider" tabIndex="0" aria-label={`${side} margin in mm`} aria-valuenow={options[side]}
           onPointerDown={grab(side)} onKeyDown={e => { const step = { ArrowUp: 1, ArrowRight: 1, ArrowDown: -1, ArrowLeft: -1 }[e.key]; if (step) { e.preventDefault(); set(side, Math.max(0, +options[side] + step)) } }} />)}
       </div>}
     </div>

@@ -1,11 +1,14 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Office to PDF</title>
-<style>:root{color-scheme:light}body{font:14px/1.5 -apple-system,"Segoe UI",Roboto,sans-serif;background:#f6f7f8;color:#14181d;max-width:640px;margin:0 auto;padding:48px 16px}a{color:#0f5c4d}h1{font-size:22px;margin:24px 0 4px}input{display:block;width:100%;background:#fff;border:1px dashed #b9c1c9;border-radius:8px;padding:28px 16px;margin:24px 0 12px}input::file-selector-button{font:inherit;background:#0f5c4d;color:#fff;border:0;border-radius:6px;padding:8px 14px;margin-right:12px}</style></head><body>
-<a href="/#home">← PDF Studio</a>
-<h1 id="title">Office to PDF</h1>
-<p>Files are converted by LibreOffice on this device. The first load is a very large download, so use a computer and a good connection.</p>
-<input type="file" id="file" multiple accept=".doc,.docx,.xls,.xlsx,.ppt,.pptx,.odt,.ods,.odp,.rtf" disabled>
-<progress id="bar"></progress> <button id="stop" hidden onclick="location.reload()">Cancel</button>
+<link rel="stylesheet" href="/page.css"></head><body>
+<header class="site"><a href="/">PDF Studio</a><a href="/#tools">All tools</a><a href="/office/index.html#word">Word to PDF</a><a href="/office/index.html#excel">Excel to PDF</a><a href="/office/index.html#ppt">PPT to PDF</a><a href="/share.html">Use with AI</a><a href="/#about">About</a></header>
+<div class="hero"><h1 id="title">Office to PDF</h1><p>Converted by LibreOffice on your device. Your file is not uploaded.</p></div>
+<main><div class="card">
+<label class="drop">Choose files to convert<small id="types">Word, Excel or PowerPoint</small><input type="file" id="file" multiple accept=".doc,.docx,.xls,.xlsx,.ppt,.pptx,.odt,.ods,.odp,.rtf" disabled></label>
+<progress id="bar"></progress> <button id="cancel" hidden onclick="location.reload()">Cancel</button>
 <p id="status" role="status">Loading LibreOffice…</p>
+<p class="note">The first visit downloads well over 150 MB and can take several minutes. Use a computer and a good connection.</p>
+</div></main>
+<footer>© Muhammad Shayan Ahmed ·<a href="https://github.com/MuhammadShayan8401">GitHub</a><a href="https://www.linkedin.com/in/muhammad-shayan-ahmed8401">LinkedIn</a></footer>
 <canvas id="qtcanvas" style="display:none"></canvas>
 <script type="module">
 import { ZetaHelperMain } from './zetaHelper.js'
@@ -20,17 +23,18 @@ const kind = KINDS[location.hash.slice(1)]
 if (kind) {
   document.title = document.getElementById('title').textContent = kind[0]
   input.accept = kind[1]
+  document.getElementById('types').textContent = kind[1].replaceAll(',', '  ')
 }
 addEventListener('hashchange', () => location.reload())
 
 let queue = [], results = []
-function ready(text) { bar.hidden = stop.hidden = true; input.disabled = false; input.value = ''; say(text) }
+function ready(text) { bar.hidden = cancel.hidden = true; input.disabled = false; input.value = ''; say(text) }
 async function next() {
   const file = queue.shift()
   if (!file) return ready(results.join(' '))
   const ext = file.name.split('.').pop().toLowerCase()
   name = file.name.replace(/\.[^.]+$/, '')
-  bar.hidden = stop.hidden = false
+  bar.hidden = cancel.hidden = false
   say(`Converting ${file.name}…`)
   office.FS.writeFile(`/tmp/in.${ext}`, new Uint8Array(await file.arrayBuffer()))
   office.thrPort.postMessage({ from: `/tmp/in.${ext}`, to: '/tmp/out.pdf', filter: FILTERS[ext] ?? 'writer_pdf_Export' })
@@ -52,8 +56,15 @@ else {
     }
   })
   // the script tag added by start() reports a blocked or failed download
-  document.body.lastElementChild.addEventListener('error', () => say('LibreOffice couldn’t be downloaded. Check your connection and reload.'))
+  document.body.lastElementChild.addEventListener('error', () => (bar.hidden = true, say('LibreOffice couldn’t be downloaded. Check your connection and reload.')))
 }
+
+let seconds = 0
+const timer = setInterval(() => {
+  if (!input.disabled || !status.textContent.startsWith('Loading')) return clearInterval(timer)
+  seconds += 5
+  say(`Loading LibreOffice… ${seconds}s` + (seconds >= 240 ? '. Still not ready: press F12 and check the Console and Network tabs for errors.' : ''))
+}, 5000)
 
 input.onchange = () => {
   queue = [...input.files]; results = []

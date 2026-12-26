@@ -82,7 +82,7 @@ main.tool{max-width:1120px}.work{display:grid;grid-template-columns:minmax(0,1fr
 .settings{position:sticky;top:76px;max-height:calc(100vh - 92px);overflow-y:auto}.big{min-height:46px;font-size:15px;width:100%}.hint,.stage-empty{text-align:center;color:var(--muted)}
 .stage{margin-top:8px;text-align:center}.sheet{position:relative;display:inline-block;max-width:100%;border:1px solid var(--line);box-shadow:var(--shadow);user-select:none}.sheet img{display:block;max-width:100%;max-height:68vh}.sheet.movable{cursor:move;touch-action:none}.pager{justify-content:center}
 .keep{position:absolute;border:2px solid var(--accent);box-shadow:0 0 0 100vmax #11182766}.sheet:has(.keep){overflow:hidden;touch-action:none}
-.keep span{position:absolute;width:18px;height:18px;border-radius:50%;background:#fff;border:3px solid var(--accent)}.keep .left{left:-9px;top:calc(50% - 9px);cursor:ew-resize}.keep .right{right:-9px;top:calc(50% - 9px);cursor:ew-resize}.keep .top{top:-9px;left:calc(50% - 9px);cursor:ns-resize}.keep .bottom{bottom:-9px;left:calc(50% - 9px);cursor:ns-resize}
+.keep span{position:absolute;width:18px;height:18px;border-radius:50%;background:#fff;border:3px solid var(--accent)}.keep .h-left{left:-9px;top:calc(50% - 9px);cursor:ew-resize}.keep .h-right{right:-9px;top:calc(50% - 9px);cursor:ew-resize}.keep .h-top{top:-9px;left:calc(50% - 9px);cursor:ns-resize}.keep .h-bottom{bottom:-9px;left:calc(50% - 9px);cursor:ns-resize}
 .picker{max-height:56vh;overflow:auto;margin-bottom:12px;padding:2px}
 .places{display:grid;grid-template-columns:repeat(3,1fr);gap:28px 6px;width:150px;margin-top:6px;padding:8px;border:1px solid var(--control);border-radius:var(--r)}.places button{display:grid;place-items:center;min-height:28px;padding:0}.places i{width:16px;height:3px;background:currentColor;border-radius:2px}
 .advanced{margin-bottom:12px}.advanced summary{cursor:pointer;font-weight:600;color:var(--muted);margin-bottom:12px}
@@ -117,7 +117,7 @@ main.about{max-width:none;padding:0 0 64px}.hero{background:var(--brand);color:#
 /* Colour theme: --c is the category colour */
 :root{--bg:#eaf0f4}
 .top{background:var(--brand);border:0}.top .brand,.top .brand span,.top .group>button,.top .about-link,.top .burger{color:#fff}
-.top .group>button{box-shadow:inset 0 -3px 0 transparent}.top .group>button:hover:not(:disabled),.top .group>button[aria-expanded=true],.top .burger:hover:not(:disabled){background:#ffffff1a;box-shadow:inset 0 -3px 0 var(--c)}
+.top .group>button,.top .burger{background:transparent;box-shadow:inset 0 -3px 0 transparent}.top .group>button:hover:not(:disabled),.top .group>button[aria-expanded=true],.top .burger:hover:not(:disabled){background:#ffffff1a;box-shadow:inset 0 -3px 0 var(--c)}
 .top .group>button.current{color:#fff;background:#ffffff24}.top .search{background:#fff;border-color:transparent}.top :focus-visible{outline-color:#fff}
 .drop-menu{border-top:3px solid var(--c)}.drop-menu svg{color:var(--c)}
 @media(max-width:1180px){.top nav{background:var(--brand)}}
@@ -131,3 +131,5 @@ main button.go,main button.go:hover:not(:disabled){background:var(--c,var(--acce
 .tiles h2{margin:0 0 10px;font-size:17px;color:var(--c)}.tiles a{display:flex;justify-content:space-between;gap:8px;padding:8px 10px;margin-top:6px;border-radius:8px;background:#fff;color:var(--ink);text-decoration:none;font-weight:500}.tiles a:hover{background:var(--c);color:#fff}
 .home section>h2{color:var(--c)}.card{border-top:4px solid var(--c,var(--accent));background:color-mix(in srgb,var(--c,var(--accent)) 5%,white)}.card>i{background:var(--c,var(--accent));color:#fff}
 .chips button{color:var(--c,var(--accent))}.chips [aria-pressed=true],.chips [aria-pressed=true]:hover:not(:disabled){background:var(--c,var(--accent));color:#fff}
+/* once files are chosen the drop box becomes a slim "add more" bar */
+.drop:has(+ .files){flex-direction:row;justify-content:center;padding:10px;margin-bottom:8px}.drop:has(+ .files) svg{width:18px;height:18px}

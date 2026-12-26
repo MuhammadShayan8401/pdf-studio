@@ -29,6 +29,14 @@
   ],
   "rewrites": [
     {
+      "source": "/lowa/soffice.wasm",
+      "destination": "/api/lowa?file=soffice.wasm"
+    },
+    {
+      "source": "/lowa/soffice.data",
+      "destination": "/api/lowa?file=soffice.data"
+    },
+    {
       "source": "/lowa/:path*",
       "destination": "https://cdn.zetaoffice.net/zetaoffice_latest/:path*"
     }
@@ -37,6 +45,9 @@
     "api/mcp.js": {
       "maxDuration": 60,
       "includeFiles": "node_modules/mupdf/dist/**"
+    },
+    "api/lowa.js": {
+      "maxDuration": 300
     }
   },
   "crons": [

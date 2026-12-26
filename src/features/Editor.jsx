@@ -76,7 +76,7 @@ export default function Editor({ file }) {
 
   return <div>
     <div className="bar" role="tablist">{TABS.map(([id, label]) => <button key={id} role="tab" aria-selected={tab === id} onClick={() => setTab(id)}>{label}</button>)}
-      <button disabled={doc.versions.length < 2} onClick={undo}>Undo</button><button disabled={!doc.redo.length} onClick={redo}>Redo</button></div>
+      {tab !== 'visual' && <><button disabled={doc.versions.length < 2} onClick={undo}>Undo</button><button disabled={!doc.redo.length} onClick={redo}>Redo</button></>}</div>
     {model && <div className="bar">
       <button disabled={!page} onClick={() => setPage(page - 1)}>Previous page</button>
       <span>Page {page + 1} of {model.count}</span>
