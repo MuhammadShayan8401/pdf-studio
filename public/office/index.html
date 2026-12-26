@@ -1,0 +1,64 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Office to PDF</title>
+<style>:root{color-scheme:light}body{font:14px/1.5 -apple-system,"Segoe UI",Roboto,sans-serif;background:#f6f7f8;color:#14181d;max-width:640px;margin:0 auto;padding:48px 16px}a{color:#0f5c4d}h1{font-size:22px;margin:24px 0 4px}input{display:block;width:100%;background:#fff;border:1px dashed #b9c1c9;border-radius:8px;padding:28px 16px;margin:24px 0 12px}input::file-selector-button{font:inherit;background:#0f5c4d;color:#fff;border:0;border-radius:6px;padding:8px 14px;margin-right:12px}</style></head><body>
+<a href="/#home">← PDF Studio</a>
+<h1 id="title">Office to PDF</h1>
+<p>Files are converted by LibreOffice on this device. The first load is a very large download, so use a computer and a good connection.</p>
+<input type="file" id="file" multiple accept=".doc,.docx,.xls,.xlsx,.ppt,.pptx,.odt,.ods,.odp,.rtf" disabled>
+<progress id="bar"></progress> <button id="stop" hidden onclick="location.reload()">Cancel</button>
+<p id="status" role="status">Loading LibreOffice…</p>
+<canvas id="qtcanvas" style="display:none"></canvas>
+<script type="module">
+import { ZetaHelperMain } from './zetaHelper.js'
+const input = document.getElementById('file'), status = document.getElementById('status')
+const say = text => { status.textContent = text }
+const FILTERS = { xls: 'calc_pdf_Export', xlsx: 'calc_pdf_Export', ods: 'calc_pdf_Export', ppt: 'impress_pdf_Export', pptx: 'impress_pdf_Export', odp: 'impress_pdf_Export' }
+let office, name
+
+// #word, #excel or #ppt picks which kind of file this visit is for
+const KINDS = { word: ['Word to PDF', '.doc,.docx,.odt,.rtf'], excel: ['Excel to PDF', '.xls,.xlsx,.ods'], ppt: ['PowerPoint to PDF', '.ppt,.pptx,.odp'] }
+const kind = KINDS[location.hash.slice(1)]
+if (kind) {
+  document.title = document.getElementById('title').textContent = kind[0]
+  input.accept = kind[1]
+}
+addEventListener('hashchange', () => location.reload())
+
+let queue = [], results = []
+function ready(text) { bar.hidden = stop.hidden = true; input.disabled = false; input.value = ''; say(text) }
+async function next() {
+  const file = queue.shift()
+  if (!file) return ready(results.join(' '))
+  const ext = file.name.split('.').pop().toLowerCase()
+  name = file.name.replace(/\.[^.]+$/, '')
+  bar.hidden = stop.hidden = false
+  say(`Converting ${file.name}…`)
+  office.FS.writeFile(`/tmp/in.${ext}`, new Uint8Array(await file.arrayBuffer()))
+  office.thrPort.postMessage({ from: `/tmp/in.${ext}`, to: '/tmp/out.pdf', filter: FILTERS[ext] ?? 'writer_pdf_Export' })
+}
+
+if (!crossOriginIsolated) say('This page is missing its security headers, so LibreOffice can’t start. Check vercel.json was deployed.')
+else {
+  office = new ZetaHelperMain('thread.js', { threadJsType: 'module', wasmPkg: 'url:/lowa/' })
+  office.start(() => {
+    office.thrPort.onmessage = ({ data }) => {
+      if (data.cmd === 'ready') return ready('Choose a file.')
+      if (data.cmd === 'failed') { results.push(`${name} couldn’t be converted.`); return next() }
+      const url = URL.createObjectURL(new Blob([office.FS.readFile('/tmp/out.pdf')], { type: 'application/pdf' }))
+      Object.assign(document.createElement('a'), { href: url, download: name + '.pdf' }).click()
+      setTimeout(() => URL.revokeObjectURL(url), 10000)
+      office.FS.unlink('/tmp/out.pdf')
+      results.push(`Downloaded ${name}.pdf.`)
+      next()
+    }
+  })
+  // the script tag added by start() reports a blocked or failed download
+  document.body.lastElementChild.addEventListener('error', () => say('LibreOffice couldn’t be downloaded. Check your connection and reload.'))
+}
+
+input.onchange = () => {
+  queue = [...input.files]; results = []
+  if (!queue.length) return
+  input.disabled = true
+  next()
+}
+</script></body></html>
