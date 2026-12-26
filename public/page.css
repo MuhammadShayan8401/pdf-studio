@@ -17,3 +17,7 @@ body{background:#eaf0f4 url(/bg-light.svg)}.hero{background:var(--c) url(/bg-dar
 .site{position:sticky;top:0;z-index:5;box-shadow:0 2px 12px #0d3b3440}.site a{padding:6px 10px;border-radius:8px}.site a:hover{background:#ffffff1a}
 .site a:first-child{display:flex;align-items:center;gap:9px}.site a:first-child::before{content:"";width:30px;height:30px;background:url(/favicon.svg) center/cover;border-radius:7px;outline:1px solid #ffffff40}
 @media(max-width:760px){.site{position:static;gap:6px;padding:10px;font-size:13px}.site a:first-child{width:100%}.site a:not(:first-child){background:#ffffff14;white-space:nowrap}}
+:root{--brand:#0a302a;--gold:#cfa85a}
+.site{border-bottom:1px solid #cfa85a66}.hero h1::after{content:"";display:block;width:56px;height:3px;margin:14px auto 0;border-radius:3px;background:var(--gold)}
+.card{border-radius:18px;box-shadow:0 2px 4px #0a302a12,0 18px 40px #0a302a1a}
+footer{background:url(/bg-dark.svg),var(--brand);border-top:2px solid var(--gold);padding:34px 22px}
