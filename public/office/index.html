@@ -6,7 +6,7 @@
 <label class="drop">Choose files to convert<small id="types">Word, Excel or PowerPoint</small><input type="file" id="file" multiple accept=".doc,.docx,.xls,.xlsx,.ppt,.pptx,.odt,.ods,.odp,.rtf" disabled></label>
 <progress id="bar"></progress> <button id="cancel" hidden onclick="location.reload()">Cancel</button>
 <p id="status" role="status">Loading LibreOffice…</p>
-<p class="note">The first visit downloads well over 150 MB and can take several minutes. Use a computer and a good connection.</p>
+<p class="note">The first visit downloads well over 150 MB and can take several minutes. After that it is saved on this device, so later visits only need to start it.</p>
 </div></main>
 <footer>© Muhammad Shayan Ahmed ·<a href="https://github.com/MuhammadShayan8401">GitHub</a><a href="https://www.linkedin.com/in/muhammad-shayan-ahmed8401">LinkedIn</a></footer>
 <canvas id="qtcanvas" style="display:none"></canvas>
@@ -38,6 +38,17 @@ async function next() {
   say(`Converting ${file.name}…`)
   office.FS.writeFile(`/tmp/in.${ext}`, new Uint8Array(await file.arrayBuffer()))
   office.thrPort.postMessage({ from: `/tmp/in.${ext}`, to: '/tmp/out.pdf', filter: FILTERS[ext] ?? 'writer_pdf_Export' })
+}
+
+// the service worker must be in charge before the large files are requested, so it can save them
+if ('serviceWorker' in navigator) {
+  try {
+    await navigator.serviceWorker.register('/sw.js')
+    if (!navigator.serviceWorker.controller) await Promise.race([
+      new Promise(done => navigator.serviceWorker.addEventListener('controllerchange', done, { once: true })),
+      new Promise(done => setTimeout(done, 4000))])
+    navigator.storage?.persist?.()
+  } catch (e) { console.warn('Offline saving is unavailable:', e.message) }
 }
 
 if (!crossOriginIsolated) say('This page is missing its security headers, so LibreOffice can’t start. Check vercel.json was deployed.')
