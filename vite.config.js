@@ -31,13 +31,13 @@ const api = {
 }
 
 // same handling of the two large LibreOffice files as on Vercel
-const office = server => server.middlewares.use(async (req, res, next) => {
+const office = server => { server.middlewares.use(async (req, res, next) => {
   const file = req.url.match(/^\/lowa\/(soffice\.(?:wasm|data))(?:\?|$)/)?.[1]
   if (!file) return next()
   const out = await lowa(new Request(`http://local/api/lowa?file=${file}`))
   res.writeHead(out.status, { ...Object.fromEntries(out.headers), 'Cross-Origin-Embedder-Policy': 'require-corp' })
   Readable.fromWeb(out.body).pipe(res)
-})
+}) }
 
 export default defineConfig({
   plugins: [react(), api, { name: 'office-files', configureServer: office, configurePreviewServer: office }, { name: 'office-headers', configureServer: isolate, configurePreviewServer: isolate }],
