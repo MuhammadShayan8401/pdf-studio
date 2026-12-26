@@ -1,7 +1,7 @@
 import Dropzone from './Dropzone.jsx'
 import FileCards from './FileCards.jsx'
 import Icon from './Icon.jsx'
-import { OFFICE, TOOLS, colorOf, menuName } from '../config/tools.js'
+import { COLORS, MENU, OFFICE, TOOLS, colorOf, menuName } from '../config/tools.js'
 
 const PDF = /\.pdf$/i, DOC = /\.(docx?|xlsx?|pptx?|odt|ods|odp|rtf)$/i
 
@@ -22,12 +22,16 @@ export default function Start({ recent = [], favs = [], files, onFiles }) {
       <p className="lead">Drop a PDF, image or Office file to see what you can do. Files stay on your device, except with AI tools.</p>
       <Dropzone multiple hideList files={files} onFiles={onFiles} />
       {files.length > 0 && <FileCards files={files} onFiles={onFiles} />}
-      {!files.length && [['Your tools', [...new Set([...favs, ...recent])].filter(k => Object.hasOwn(TOOLS, k)).slice(0, 8)], ['Popular', ['editor', 'merge', 'compress', 'camera']]]
+      {!files.length && [['Your tools', [...new Set([...favs, ...recent])].filter(k => Object.hasOwn(TOOLS, k)).slice(0, 8)], ]
         .map(([label, keys]) => keys.length > 0 && <div key={label}><h2 className="label">{label}</h2><div className="actions-grid">
           {keys.map(k => <a key={k} href={`#${k}`} style={{ '--c': colorOf(k) }}><Icon name={k} />{TOOLS[k][0]}</a>)}</div></div>)}
       {actions.length > 0 && <h2 className="label">Suggested for your files</h2>}
       {actions.length > 0 && <div className="actions-grid">{actions.map(k =>
         <a key={k} href={`#${k}`} style={{ '--c': colorOf(k) }}><Icon name={k} />{k === 'ask' ? 'Ask the PDFs' : k === 'summarise' ? 'AI assistant' : k === 'docx' ? TOOLS[k][0] : menuName(k)}</a>)}</div>}
+      {!files.length && <div className="tiles">
+        {[...Object.entries(MENU).map(([g, keys]) => [g, keys.slice(0, 4).map(k => [menuName(k), `#${k}`])]), ['Office to PDF', OFFICE.map(t => [t.name, t.href])]].map(([group, links]) =>
+          <section key={group} style={{ '--c': COLORS[group] }}><h2>{group}</h2>{links.map(([name, href]) => <a key={href} href={href}>{name}<span aria-hidden="true">→</span></a>)}</section>)}
+      </div>}
       {office && <><p>Office files open in the converter. Choose the file again there.</p>
         <div className="actions-grid">{OFFICE.map(t => <a key={t.key} href={t.href}><Icon name={t.key} />{t.name}</a>)}</div></>}
       {files.length > 0 && !actions.length && !office && <p>These files need different tools. Add one kind at a time.</p>}

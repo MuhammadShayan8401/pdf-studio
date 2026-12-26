@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import Icon from './Icon.jsx'
 import { onArrows } from './arrows.js'
-import { ITEMS, MENU, OFFICE, headOf, menuName } from '../config/tools.js'
+import { COLORS, ITEMS, MENU, OFFICE, headOf, menuName } from '../config/tools.js'
 
 // main headings, each with its tools
 const link = key => ({ key, name: menuName(key), href: `#${key}` })
@@ -35,7 +35,7 @@ export default function Navbar({ current, onPick }) {
     <a className="brand" href="#home" onClick={close}><Icon name="logo" size={22} /><span>PDF Studio</span></a>
     <button className="burger" aria-expanded={mobile} onClick={() => setMobile(!mobile)}>Tools</button>
     <nav aria-label="Tools" className={mobile ? 'show' : ''}>
-      {SECTIONS.map(([title, items]) => <div key={title} className="group" onKeyDown={e => { if (e.key === 'ArrowDown' && open !== title) { e.preventDefault(); setOpen(title) } else if (open === title) onArrows(e) }}>
+      {SECTIONS.map(([title, items]) => <div key={title} className="group" style={{ '--c': COLORS[title] }} onKeyDown={e => { if (e.key === 'ArrowDown' && open !== title) { e.preventDefault(); setOpen(title) } else if (open === title) onArrows(e) }}>
         <button aria-expanded={open === title} className={items.some(i => i.key === headOf(current)) ? 'current' : ''} onClick={() => setOpen(open === title ? null : title)}>{title}</button>
         {open === title && <div className="drop-menu">
           {items.map(i => <a key={i.key} href={i.href} onClick={close} aria-current={i.key === headOf(current) ? 'page' : undefined}><Icon name={i.key} />{i.name}</a>)}

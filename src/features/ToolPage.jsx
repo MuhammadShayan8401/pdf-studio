@@ -3,7 +3,7 @@ import Field from '../components/Field.jsx'
 import Icon from '../components/Icon.jsx'
 import Editor from './Editor.jsx'
 import { useTool } from './useTool.js'
-import { TOOLS, PRESETS, FAMILIES, GROUPS, TEMPLATES, headOf, menuName, accepts, fits, isAi, takesMany, HINTS, PRIMARY } from '../config/tools.js'
+import { TOOLS, PRESETS, FAMILIES, GROUPS, TEMPLATES, headOf, menuName, COLORS, accepts, fits, isAi, takesMany, HINTS, PRIMARY } from '../config/tools.js'
 import { download, process } from '../services/client.js'
 import { toDocx } from '../services/export.js'
 import Quiz from './Quiz.jsx'
@@ -32,7 +32,7 @@ export default function ToolPage({ tool, files, onFiles, model, onModel, onResul
   const rest = fields.filter(f => f[0] !== 'pages' && !primary.includes(f[0]))
   useEffect(() => { if (status.files) onResult(status.files) }, [status.files])
 
-  return <main className={tool === 'editor' ? 'wide' : has ? 'tool' : ''}>
+  return <main style={{ '--c': COLORS[Object.keys(GROUPS).find(g => GROUPS[g].includes(headOf(tool)))] }} className={tool === 'editor' ? 'wide' : has ? 'tool' : ''}>
     <p className="crumbs"><a href="#tools">All tools</a> / {Object.keys(GROUPS).find(g => GROUPS[g].includes(headOf(tool)))}</p>
     <header className="head"><i><Icon name={tool} size={22} /></i><div><h2>{menuName(headOf(tool))}</h2><p>{help}</p></div>
       <button className="star" aria-pressed={favourite} title={favourite ? 'Remove from favourites' : 'Add to favourites'} aria-label="Favourite" onClick={onFavourite}><Icon name="star" /></button></header>
