@@ -45,8 +45,9 @@ export default function Navbar({ current, onPick }) {
           {items.map(i => <a key={i.key} href={i.href} onClick={close} aria-current={i.key === headOf(current) ? 'page' : undefined}><Icon name={i.key} />{i.name}</a>)}
         </div>}
       </div>)}
-      <div className="drawer-links"><a href="#tools" onClick={close}>All tools</a><a href="#about" onClick={close}>About</a></div>
+      <div className="drawer-links"><a href="#tools" onClick={close}>All tools</a><a href="#history" onClick={close}>History</a><a href="#about" onClick={close}>About</a></div>
     </nav>
+    <a className="about-link" href="#history" onClick={close}>History</a>
     <a className="about-link" href="#about" onClick={close}>About</a>
     <div className="searchbox" onKeyDown={onArrows} onBlur={e => { if (!e.currentTarget.contains(e.relatedTarget)) setFocused(false) }}>
       <label className="search"><Icon name="search" size={16} />

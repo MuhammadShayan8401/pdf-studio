@@ -4,7 +4,7 @@ import { TOOLS } from '../config/tools.js'
 // The address holds the open tool, so Back and bookmarks work
 const read = () => {
   const name = location.hash.slice(1)
-  return name === 'tools' || name === 'about' || Object.hasOwn(TOOLS, name) ? name : 'home'
+  return name === 'tools' || name === 'about' || name === 'history' || Object.hasOwn(TOOLS, name) ? name : 'home'
 }
 
 export function useRoute() {

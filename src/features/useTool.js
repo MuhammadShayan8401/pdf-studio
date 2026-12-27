@@ -1,6 +1,7 @@
 // State for one tool run: add files → set options → run → result
 import { useEffect, useRef, useState } from 'react'
-import { DEFAULTS } from '../config/tools.js'
+import { DEFAULTS, TOOLS, isAi } from '../config/tools.js'
+import { record } from '../services/history.js'
 import { cancel, download, process } from '../services/client.js'
 import { readFiles, runTool, textOf } from '../services/runners.js'
 
@@ -38,6 +39,9 @@ export function useTool(tool, files, model) {
       // a single PDF waits for you to check it; everything else downloads at once
       const hold = result.files?.length === 1 && result.files[0].name.endsWith('.pdf')
       if (!hold) result.files?.forEach(download)
+      record({ tool, title: TOOLS[tool][0], kind: isAi(tool) ? 'ai' : 'tool', files: files.map(f => f.name), outputs: result.files?.map(f => f.name),
+        q: result.turn && (tool === 'ask' ? result.turn.q : [TOOLS[tool][0], tool === 'summarise' && options.style, ['summarise', 'translate', 'quiz'].includes(tool) && options.target].filter(Boolean).join(', ')),
+        a: result.turn?.a })
       if (result.turn) setTurns(t => tool === 'ask' ? [...t, result.turn] : [result.turn])
       report({ state: 'done', files: result.files, message: [result.files && `${hold ? 'Ready:' : 'Downloaded'} ${result.files[0].name}.`, result.message].filter(Boolean).join(' ') })
     } catch (e) { if (mine === job.current) fail(e) }

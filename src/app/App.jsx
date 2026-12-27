@@ -5,6 +5,7 @@ import Start from '../components/Start.jsx'
 import ToolPage from '../features/ToolPage.jsx'
 import About from '../components/About.jsx'
 import Footer from '../components/Footer.jsx'
+import HistoryPage from '../components/HistoryPage.jsx'
 import Home from '../components/Home.jsx'
 import History from '../components/History.jsx'
 import { cancel, warm } from '../services/client.js'
@@ -56,7 +57,8 @@ export default function App() {
 
   return <>
     <Navbar current={tool} onPick={key => { location.hash = key }} />
-    {tool === 'about' ? <About />
+    {tool === 'history' ? <HistoryPage />
+      : tool === 'about' ? <About />
       : tool === 'tools' ? <Home groups={GROUPS} items={ITEMS} />
       : tool === 'home' ? <><Start recent={recent} favs={favs} files={files} onFiles={setFiles} /><History items={history} onEdit={edit} /></>
       : <div className="shell">

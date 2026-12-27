@@ -1,5 +1,5 @@
 const COLUMNS = [
-  ['Product', [['All tools', '#tools'], ['PDF editor', '#editor'], ['Office to PDF', '/office/index.html'], ['Use with AI', '/share.html']]],
+  ['Product', [['All tools', '#tools'], ['History', '#history'], ['PDF editor', '#editor'], ['Office to PDF', '/office/index.html'], ['Use with AI', '/share.html']]],
   ['Developer', [['About', '#about'], ['GitHub', 'https://github.com/MuhammadShayan8401'], ['LinkedIn', 'https://www.linkedin.com/in/muhammad-shayan-ahmed8401']]]
 ]
 

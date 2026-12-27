@@ -1,6 +1,7 @@
 // Hosts the original editor (public/pdf-editor) and speaks its Streamlit message protocol
 import { useEffect, useRef, useState } from 'react'
 import { download, process } from '../services/client.js'
+import { record } from '../services/history.js'
 import PagesPanel from './PagesPanel.jsx'
 import MarkupPanel from './MarkupPanel.jsx'
 import SignPanel from './SignPanel.jsx'
@@ -52,11 +53,13 @@ export default function Editor({ file }) {
         if (v.action === 'ai') {
           const { runAi } = await import('../services/ai.js')
           const text = await runAi('rewrite', v.text, { mode: v.mode, model: 'gemini-flash-latest' }, [], () => {})
+          record({ tool: 'editor', title: 'PDF editor: AI rewrite', kind: 'ai', files: [file.name], q: `${v.mode}: ${v.text}`, a: text })
           return setAi({ id: v.reqId, text })
         }
         if (v.edits) {
           const out = await process({ tool: 'apply', files: [{ bytes }], options: { page: v.page, edits: v.edits } })
           setDoc(d => ({ versions: [...d.versions.slice(-9), out.data], redo: [] }))
+          record({ tool: 'editor', title: 'PDF editor', kind: 'tool', files: [file.name], q: `Applied ${v.edits.length} change(s) to page ${v.page + 1}` })
           setNote([`Applied ${v.edits.length} change(s) to page ${v.page + 1}.`, ...out.warnings].join(' '))
         }
       } catch (e) {

@@ -76,6 +76,13 @@ else {
       setTimeout(() => URL.revokeObjectURL(url), 10000)
       office.FS.unlink('/tmp/out.pdf')
       results.push(`Downloaded ${name}.pdf.`)
+      try {
+        if (localStorage.getItem('history-off') !== '1') {
+          const list = JSON.parse(localStorage.getItem('history')) || []
+          const entry = { id: String(Date.now()), time: Date.now(), tool: 'docx', title: document.title, kind: 'tool', outputs: [name + '.pdf'], href: '/office/index.html' + location.hash }
+          localStorage.setItem('history', JSON.stringify([entry, ...list].slice(0, 100)))
+        }
+      } catch {}
       next()
     }
   })
