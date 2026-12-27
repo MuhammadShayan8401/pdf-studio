@@ -125,10 +125,7 @@ main:not(.start,.about) .head{padding:22px 24px;border-radius:14px;background:va
 main .tabs a[aria-selected=true]{color:var(--c);border-color:var(--c)}main .panel{border-top:3px solid var(--c,var(--accent))}
 main .drop{background:color-mix(in srgb,var(--c,var(--accent)) 6%,white);border-color:color-mix(in srgb,var(--c,var(--accent)) 45%,white)}main .drop svg{color:var(--c,var(--accent))}
 main button.go,main button.go:hover:not(:disabled){background:var(--c,var(--accent));border-color:var(--c,var(--accent))}main button.go:hover:not(:disabled){filter:brightness(.9)}
-.start{max-width:1120px}.start>.drop,.start>.lead,.start>h1,.start>.filecards,.start>.label,.start>.actions-grid,.start>div:not(.tiles),.start>p{max-width:720px;margin-left:auto;margin-right:auto}
-.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:16px;margin-top:40px;text-align:left}
-.tiles section{padding:18px;border-radius:14px;border:1px solid color-mix(in srgb,var(--c) 30%,white);border-top:6px solid var(--c);background:color-mix(in srgb,var(--c) 9%,white)}
-.tiles h2{margin:0 0 10px;font-size:17px;color:var(--c)}.tiles a{display:flex;justify-content:space-between;gap:8px;padding:8px 10px;margin-top:6px;border-radius:8px;background:#fff;color:var(--ink);text-decoration:none;font-weight:500}.tiles a:hover{background:var(--c);color:#fff}
+.start{max-width:1120px}.start>.drop,.start>.lead,.start>h1,.start>.filecards,.start>.label,.start>.actions-grid,.start>div,.start>p{max-width:720px;margin-left:auto;margin-right:auto}
 .home section>h2{color:var(--c)}.card{border-top:4px solid var(--c,var(--accent));background:color-mix(in srgb,var(--c,var(--accent)) 5%,white)}.card>i{background:var(--c,var(--accent));color:#fff}
 .chips button{color:var(--c,var(--accent))}.chips [aria-pressed=true],.chips [aria-pressed=true]:hover:not(:disabled){background:var(--c,var(--accent));color:#fff}
 /* once files are chosen the drop box becomes a slim "add more" bar */
@@ -171,8 +168,6 @@ h1{letter-spacing:-.03em}h2,h3{letter-spacing:-.018em}
 .start .lead{font-size:16px}.start>.drop{border:1px solid #fff;border-radius:18px;padding:54px 16px;outline:1.5px dashed #9dbdb5;outline-offset:-12px;box-shadow:var(--lift)}
 .start>.drop svg{width:52px;height:52px;padding:12px;border-radius:14px;background:var(--brand);color:#fff}
 .panel{border-radius:16px;box-shadow:var(--soft-shadow)}
-.tiles{gap:20px;margin-top:52px}.tiles section{background:#fff;border:1px solid var(--line);border-top:4px solid var(--c);border-radius:18px;padding:22px 18px 16px;box-shadow:var(--soft-shadow);transition:box-shadow .2s,transform .2s}.tiles section:hover{box-shadow:var(--lift);transform:translateY(-3px)}
-.tiles h2{padding:0 10px}.tiles a{margin-top:2px;padding:10px;background:transparent;border-radius:10px}.tiles a span{color:var(--c);transition:transform .15s}.tiles a:hover{background:color-mix(in srgb,var(--c) 10%,white);color:var(--c)}.tiles a:hover span{transform:translateX(3px)}
 .card{background:#fff;border:1px solid var(--line);border-radius:16px;box-shadow:var(--soft-shadow)}.card:hover{box-shadow:var(--lift);border-color:var(--c,var(--accent))}.card>i{border-radius:11px;width:42px;height:42px}
 .actions-grid a,.filecards li,.facts article,.author{border-radius:16px;box-shadow:var(--soft-shadow)}
 main:not(.start,.about) .head{padding:28px;border-radius:18px;box-shadow:var(--lift)}.head h2{font-size:25px}
@@ -180,8 +175,8 @@ button{border-radius:10px}button.go{box-shadow:0 1px 2px #0003,inset 0 1px 0 #ff
 .drop-menu,.results{border-radius:14px;box-shadow:var(--lift)}
 .foot{position:relative;background:url(/bg-dark.svg),linear-gradient(180deg,var(--brand-2),var(--brand) 70%);border-top:2px solid var(--gold);padding-top:52px}
 .foot h2{color:var(--gold);text-transform:uppercase;font-size:12px;letter-spacing:.08em}.foot nav a{color:#e3efec}
-@media(max-width:640px){.start{padding-top:36px}.start h1{font-size:30px}.start::before{height:350px}.tiles{margin-top:32px}}
-@media(prefers-reduced-motion:reduce){.tiles section:hover{transform:none}}
+@media(max-width:640px){.start{padding-top:36px}.start h1{font-size:30px}.start::before{height:350px}}
+@media(prefers-reduced-motion:reduce){}
 /* Logo matches the favicon; hover feedback in the navbar */
 .brand>img{display:block;border-radius:8px;box-shadow:0 0 0 1px #ffffff40}.brand>img+span{margin-left:1px}
 .group:has(>[aria-expanded=true])::after{content:"";position:absolute;top:100%;left:0;right:0;height:14px}
@@ -195,3 +190,4 @@ button{border-radius:10px}button.go{box-shadow:0 1px 2px #0003,inset 0 1px 0 #ff
 .entry{background:var(--sheet);border:1px solid var(--line);border-radius:14px;box-shadow:var(--soft-shadow);padding:16px 18px;margin-top:12px;overflow-wrap:anywhere}
 .entry header{display:flex;gap:12px;align-items:center}.entry header i{display:grid;place-items:center;flex:none;width:36px;height:36px;border-radius:10px;background:var(--tint);color:var(--accent)}.entry header b{display:block}
 .entry summary{cursor:pointer;font-weight:600;margin:10px 0}.entry p{margin:10px 0 0}.entry .bar{margin:10px 0 0}
+.about-link+.about-link{margin-left:0}
