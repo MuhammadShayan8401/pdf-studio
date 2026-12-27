@@ -1,4 +1,5 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
+import Camera from './Camera.jsx'
 import Icon from './Icon.jsx'
 
 export default function Dropzone({ accept, multiple, camera, hideList, files, onFiles }) {
@@ -11,14 +12,16 @@ export default function Dropzone({ accept, multiple, camera, hideList, files, on
     next.splice(to, 0, ...next.splice(from, 1))
     onFiles(next)
   }
+  const all = useRef(files), latest = useRef(null)
+  all.current = files
+  latest.current = list => { all.current = [...all.current, ...list]; onFiles(all.current) }
   return <>
     <label className="drop" onDragOver={e => e.preventDefault()} onDrop={e => { e.preventDefault(); if (e.dataTransfer.files.length) add([...e.dataTransfer.files]) }}>
       <input type="file" accept={accept} multiple={multiple} onChange={e => { add([...e.target.files]); e.target.value = '' }} />
       <Icon name="upload" size={28} />
       <span>{multiple ? 'Choose files or drop them here' : 'Choose a file or drop it here'}</span>
     </label>
-    {camera && <label className="field">Take a photo (opens the camera on phones)
-      <input type="file" accept="image/*" capture="environment" onChange={e => { add([...e.target.files]); e.target.value = '' }} /></label>}
+    {camera && <Camera onShot={file => latest.current([file])} />}
     {!hideList && files.length > 0 && <ul className="files">{files.map((f, i) => <li key={`${f.name}-${i}`} draggable={files.length > 1}
       onDragStart={() => setDragged(i)} onDragEnd={() => setDragged(null)} onDragOver={e => e.preventDefault()} onDrop={e => { e.preventDefault(); move(dragged, i) }}>
       <span>{files.length > 1 ? `${i + 1}. ` : ''}{f.name}</span>
