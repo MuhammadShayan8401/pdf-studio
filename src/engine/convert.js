@@ -1,5 +1,6 @@
 import * as mupdf from 'mupdf'
 import { open, save, parsePages } from './ops.js'
+import { background, styledLines, toExcel, toWord } from './rich.js'
 
 const content = page => JSON.parse(page.toStructuredText().asJSON()).blocks
   .filter(b => b.type === 'text').map(b => b.lines.filter(l => l.text.trim())).filter(b => b.length)
@@ -69,11 +70,17 @@ export async function run(tool, files, o) {
     for (const p of pages) {
       const [w, h] = size(p), k = Math.min(W / w, H / h)
       if (o.pptMode === 'editable') {
-        const slide = deck.addSlide()
-        for (const lines of content(p)) {
-          const x = Math.min(...lines.map(l => l.bbox.x)), y = lines[0].bbox.y
-          const bw = Math.max(...lines.map(l => l.bbox.x + l.bbox.w)) - x, bh = lines.at(-1).bbox.y + lines.at(-1).bbox.h - y
-          slide.addText(clean(lines.map(l => l.text).join('\n')), { x: x * k / 72, y: y * k / 72, w: bw * k / 72 + 0.2, h: bh * k / 72, fontSize: lines[0].font.size * k, margin: 0, valign: 'top' })
+        const slide = deck.addSlide(), index = parsePages(o.pages, doc.countPages())[pages.indexOf(p)]
+        const picture = background(doc, index), [x0, y0] = p.getBounds()
+        if (picture) {
+          let binary = ''
+          for (let n = 0; n < picture.length; n += 0x8000) binary += String.fromCharCode(...picture.subarray(n, n + 0x8000))
+          slide.addImage({ data: `image/png;base64,${btoa(binary)}`, x: 0, y: 0, w: w * k, h: h * k })
+        }
+        for (const l of styledLines(p)) {
+          const rtlMode = l.runs.some(r => /[\u0590-\u08ff]/.test(r.text))
+          slide.addText(l.runs.map(r => ({ text: r.text, options: { fontFace: r.font, fontSize: r.size * k, color: r.color, bold: r.bold, italic: r.italic } })),
+            { x: (l.x - x0) * k / 72, y: (l.y - y0) * k / 72, w: (l.right - l.x) * k / 72 + 0.3, h: (l.bottom - l.y) * k / 72, margin: 0, valign: 'top', wrap: false, rtlMode })
         }
         continue
       }
@@ -87,6 +94,12 @@ export async function run(tool, files, o) {
   if (tool === 'html') {
     const body = pages.map((p, i) => p.toStructuredText('preserve-images').asHTML(i)).join('\n')
     return [{ name: `${stem}.html`, data: new TextEncoder().encode(`<!doctype html><meta charset="utf-8">${body}`) }]
+  }
+  if (tool === 'docx' || tool === 'xlsx') {
+    const indexes = parsePages(o.pages, doc.countPages())
+    if (!pages.some(p => content(p).length)) throw new Error('No text found. This looks like a scan, so run OCR first.')
+    const data = await (tool === 'docx' ? toWord : toExcel)(doc, indexes)
+    return [{ name: `${stem}.${tool}`, data }]
   }
   const all = pages.map(content)
   if (!all.some(p => p.length)) throw new Error('No text found. This looks like a scan, so run OCR first.')
@@ -113,25 +126,6 @@ export async function run(tool, files, o) {
       return blocks.map(paragraph).join('\n\n')
     }).join('\n\n')
     return [{ name: `${stem}.md`, data: new TextEncoder().encode(md) }]
-  }
-  if (tool === 'xlsx') {
-    const XLSX = await import('xlsx')
-    const book = XLSX.utils.book_new()
-    all.forEach((p, i) => XLSX.utils.book_append_sheet(book, XLSX.utils.aoa_to_sheet(toRows(p.flat())), `Page ${i + 1}`))
-    return [{ name: `${stem}.xlsx`, data: new Uint8Array(XLSX.write(book, { type: 'array', bookType: 'xlsx' })) }]
-  }
-  if (tool === 'docx') {
-    const { Document, Packer, Paragraph, TextRun } = await import('docx')
-    const children = all.flatMap((p, i) => (p.length ? p : [[]]).map((lines, j) => {
-      const text = clean(lines.map(l => l.text.trim()).join(' '))
-      const rightToLeft = /[\u0590-\u08ff]/.test(text)
-      return new Paragraph({
-        pageBreakBefore: i > 0 && j === 0, bidirectional: rightToLeft, spacing: { after: 120 },
-        children: [new TextRun({ text, rightToLeft, size: Math.round((lines[0]?.font.size || 11) * 2) })]
-      })
-    }))
-    const blob = await Packer.toBlob(new Document({ sections: [{ children }] }))
-    return [{ name: `${stem}.docx`, data: new Uint8Array(await blob.arrayBuffer()) }]
   }
   throw new Error('Unknown tool.')
 }

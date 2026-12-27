@@ -8,6 +8,21 @@ export const readFiles = files => Promise.all(files.map(async f => ({ name: f.na
 export const textOf = async (file, options = {}) => decode((await process({ tool: 'text', files: [file], options }))[0].data)
 
 // The browser decodes any image it supports and applies camera rotation
+// PNG and upright JPEG go into the PDF untouched, so quality and transparency are kept
+async function unchanged(file) {
+  if (file.type === 'image/png') return true
+  if (file.type !== 'image/jpeg') return false
+  const head = new Uint8Array(await file.slice(0, 131072).arrayBuffer())
+  for (let i = 0; i + 12 < head.length; i++) {
+    // EXIF orientation tag: a rotated photo still has to be redrawn upright
+    const big = head[i] === 0x01 && head[i + 1] === 0x12 && head[i + 2] === 0 && head[i + 3] === 3
+    const little = head[i] === 0x12 && head[i + 1] === 0x01 && head[i + 2] === 3 && head[i + 3] === 0
+    if (big) return head[i + 9] <= 1
+    if (little) return head[i + 8] <= 1
+  }
+  return true
+}
+
 async function toJpeg(file, look) {
   const bitmap = await createImageBitmap(file).catch(() => { throw new Error(`This browser can’t read ${file.name}.`) })
   const canvas = Object.assign(document.createElement('canvas'), { width: bitmap.width, height: bitmap.height })
@@ -110,7 +125,7 @@ async function workflow({ input, options, progress }) {
 const RUNNERS = { compare, ocr, ocrxlsx, bulkfill, workflow }
 
 export async function runTool(tool, files, options, turns, progress) {
-  const input = await readFiles(isImage(tool) ? await Promise.all(files.map(f => toJpeg(f, tool === 'camera' ? options.look : 'colour'))) : files)
+  const input = await readFiles(isImage(tool) ? await Promise.all(files.map(f => tool === 'camera' ? toJpeg(f, options.look) : unchanged(f).then(ok => ok ? f : toJpeg(f, 'colour')))) : files)
   if (tool === 'camera') return bundle(tool, await process({ tool: 'img2pdf', files: input, options: { pageSize: 'A4' } }))
   const runner = RUNNERS[tool] ?? (isAi(tool) ? ai : standard)
   if (!BATCH.includes(tool) || input.length < 2) return runner({ tool, input, options, turns, progress })

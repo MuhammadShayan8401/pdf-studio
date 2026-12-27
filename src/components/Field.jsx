@@ -3,7 +3,7 @@ const CHOICES = {
   look: [['colour', 'Colour'], ['grey', 'Grey'], ['bw', 'Black and white (clean text)']],
   preset: [['custom', 'Custom'], ['light', 'Light'], ['balanced', 'Balanced'], ['strong', 'Strong']],
   pageSize: [['image', 'Same as picture'], ['A4', 'A4']],
-  pptMode: [['picture', 'Page pictures (keeps the look)'], ['editable', 'Editable text (text only)']],
+  pptMode: [['picture', 'Page pictures (keeps the look)'], ['editable', 'Editable text over original graphics']],
   model: [['gemini-flash-latest', 'Gemini Flash'], ['gemini-flash-lite-latest', 'Gemini Flash-Lite'], ['gemini-pro-latest', 'Gemini Pro']],
   template: ['Custom', 'Invoice', 'Receipt', 'Resume', 'Contract'].map(v => [v, v]),
   mode: ['grammar', 'shorten', 'formal', 'rephrase'].map(v => [v, v]),
