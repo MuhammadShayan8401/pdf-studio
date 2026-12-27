@@ -14,11 +14,13 @@ import Result from './Result.jsx'
 import Workflow from './Workflow.jsx'
 import CropPhotos from './CropPhotos.jsx'
 import NextSteps from './NextSteps.jsx'
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 
 export default function ToolPage({ tool, files, onFiles, model, onModel, onResult, onNext, onEdit, favourite, onFavourite }) {
   const [title, help, fields] = TOOLS[tool]
   const { options, set, status, turns, form, run, stop, suggest } = useTool(tool, files, model)
+  const [saved, setSaved] = useState('')
+  useEffect(() => { if (!saved) return; const t = setTimeout(() => setSaved(''), 4000); return () => clearTimeout(t) }, [saved])
   const busy = status.state === 'busy'
   const change = (key, value) => { set(key, value); if (key === 'model') onModel(value); if (key === 'template' && TEMPLATES[value]) set('fields', TEMPLATES[value])
     if (key === 'preset') Object.entries(PRESETS[value] ?? {}).forEach(([k, v]) => set(k, v)) }
@@ -35,7 +37,8 @@ export default function ToolPage({ tool, files, onFiles, model, onModel, onResul
   return <main style={{ '--c': COLORS[Object.keys(GROUPS).find(g => GROUPS[g].includes(headOf(tool)))] }} className={tool === 'editor' ? 'wide' : has ? 'tool' : ''}>
     <p className="crumbs"><a href="#tools">All tools</a> / {Object.keys(GROUPS).find(g => GROUPS[g].includes(headOf(tool)))}</p>
     <header className="head"><i><Icon name={tool} size={22} /></i><div><h2>{menuName(headOf(tool))}</h2><p>{help}</p></div>
-      <button className="star" aria-pressed={favourite} title={favourite ? 'Remove from favourites' : 'Add to favourites'} aria-label="Favourite" onClick={onFavourite}><Icon name="star" /></button></header>
+      <button className="star" aria-pressed={favourite} title={favourite ? 'Remove from favourites' : 'Add to favourites'} onClick={() => { onFavourite(); setSaved(favourite ? 'Removed from favourites.' : 'Added to favourites.') }}><Icon name="star" /><span>{favourite ? 'Favourited' : 'Favourite'}</span></button></header>
+    {saved && <p className="toast" role="status">{saved} <a href="#home">View on home page</a></p>}
     {FAMILIES[headOf(tool)] && <div className="tabs" role="tablist">{FAMILIES[headOf(tool)][1].map(([k, label]) =>
       <a key={k} role="tab" href={`#${k}`} aria-selected={k === tool}>{label}</a>)}</div>}
     <div className={has && tool !== 'editor' ? 'work' : ''}>

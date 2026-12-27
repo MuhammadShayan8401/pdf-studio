@@ -201,3 +201,5 @@ button{border-radius:10px}button.go{box-shadow:0 1px 2px #0003,inset 0 1px 0 #ff
 .camera-controls{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:14px;padding:16px 16px calc(20px + env(safe-area-inset-bottom,0px))}
 .camera button.shutter{width:72px;height:72px;border-radius:50%;background:#fff;border:5px solid #ffffff66;background-clip:padding-box}.camera button.shutter:hover:not(:disabled){background:#e5e7eb;background-clip:padding-box}
 .last img{width:56px;height:56px;object-fit:cover;border-radius:10px;border:2px solid #fff}.flip{justify-self:end}
+.star{display:flex;align-items:center;gap:7px}.toast{margin:10px 0 0;padding:10px 14px;background:var(--sheet);border:1px solid var(--line);border-left:4px solid #d99a00;border-radius:10px;box-shadow:var(--soft-shadow);font-weight:500}.toast a{margin-left:6px}
+@media(max-width:640px){.star span{display:none}}

@@ -22,7 +22,7 @@ export default function Start({ recent = [], favs = [], files, onFiles }) {
       <p className="lead">Drop a PDF, image or Office file to see what you can do. Files stay on your device, except with AI tools.</p>
       <Dropzone multiple hideList files={files} onFiles={onFiles} />
       {files.length > 0 && <FileCards files={files} onFiles={onFiles} />}
-      {!files.length && [['Your tools', [...new Set([...favs, ...recent])].filter(k => Object.hasOwn(TOOLS, k)).slice(0, 8)], ]
+      {!files.length && [['★ Favourites', favs.filter(k => Object.hasOwn(TOOLS, k))], ['Recent', recent.filter(k => Object.hasOwn(TOOLS, k) && !favs.includes(k))], ]
         .map(([label, keys]) => keys.length > 0 && <div key={label}><h2 className="label">{label}</h2><div className="actions-grid">
           {keys.map(k => <a key={k} href={`#${k}`} style={{ '--c': colorOf(k) }}><Icon name={k} />{TOOLS[k][0]}</a>)}</div></div>)}
       {actions.length > 0 && <h2 className="label">Suggested for your files</h2>}
