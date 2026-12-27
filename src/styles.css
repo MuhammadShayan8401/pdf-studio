@@ -191,7 +191,7 @@ button{border-radius:10px}button.go{box-shadow:0 1px 2px #0003,inset 0 1px 0 #ff
 .about{max-width:680px;padding-top:56px}
 .profile{overflow:hidden;background:var(--sheet);border:1px solid #cfa85a59;border-radius:24px;box-shadow:0 2px 6px #0a302a14,0 30px 70px #0a302a26}
 .profile header{text-align:center;color:#fff;padding:44px 28px 36px;background:url(/bg-dark.svg),radial-gradient(130% 110% at 50% 0,#1a5a4d,var(--brand) 70%);border-bottom:3px solid var(--gold)}
-.monogram{display:inline-grid;place-items:center;width:84px;height:84px;border-radius:50%;border:1px solid var(--gold);outline:1px solid #cfa85a59;outline-offset:6px;font:600 28px/1 Georgia,"Times New Roman",serif;letter-spacing:.04em;color:#fff;background:#00000026}
+.monogram{display:inline-grid;place-items:center;width:84px;height:84px;border-radius:50%;border:1px solid var(--gold);outline:1px solid #cfa85a59;outline-offset:6px;font:600 28px/1 Georgia,"Times New Roman",serif;letter-spacing:.04em;color:var(--gold);background:#00000026}
 .eyebrow{margin:26px 0 6px!important;font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.2em;color:var(--gold)!important}
 .profile h1{margin:0;font:500 36px/1.2 Georgia,"Times New Roman",serif;letter-spacing:-.01em}.profile header p{margin:10px 0 0;color:#c9ded8}
 .about-links{display:flex;justify-content:center;flex-wrap:wrap;gap:12px;margin-top:24px}
