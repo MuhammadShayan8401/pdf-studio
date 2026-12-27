@@ -191,7 +191,7 @@ button{border-radius:10px}button.go{box-shadow:0 1px 2px #0003,inset 0 1px 0 #ff
 .about{max-width:680px;padding-top:56px}
 .profile{overflow:hidden;background:var(--sheet);border:1px solid #cfa85a59;border-radius:24px;box-shadow:0 2px 6px #0a302a14,0 30px 70px #0a302a26}
 .profile header{text-align:center;color:#fff;padding:44px 28px 36px;background:url(/bg-dark.svg),radial-gradient(130% 110% at 50% 0,#1a5a4d,var(--brand) 70%);border-bottom:3px solid var(--gold)}
-.monogram{display:inline-grid;place-items:center;width:84px;height:84px;border-radius:50%;border:1px solid var(--gold);outline:1px solid #cfa85a59;outline-offset:6px;font:600 28px/1 Georgia,"Times New Roman",serif;letter-spacing:.04em;color:var(--gold);background:#00000026}
+.monogram{display:inline-grid;place-items:center;width:84px;height:84px;border-radius:50%;border:1px solid var(--gold);outline:1px solid #cfa85a59;outline-offset:6px;font:600 28px/1 Georgia,"Times New Roman",serif;letter-spacing:.04em;color:#fff;background:#00000026}
 .eyebrow{margin:26px 0 6px!important;font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.2em;color:var(--gold)!important}
 .profile h1{margin:0;font:500 36px/1.2 Georgia,"Times New Roman",serif;letter-spacing:-.01em}.profile header p{margin:10px 0 0;color:#c9ded8}
 .about-links{display:flex;justify-content:center;flex-wrap:wrap;gap:12px;margin-top:24px}
@@ -199,7 +199,7 @@ button{border-radius:10px}button.go{box-shadow:0 1px 2px #0003,inset 0 1px 0 #ff
 .about-links a.solid,.about-links a.solid:hover{background:var(--gold);border-color:var(--gold);color:#10231f}
 .profile section{padding:30px 34px 8px}.profile h2{display:flex;align-items:center;gap:14px;margin:0 0 6px;font-size:11px;text-transform:uppercase;letter-spacing:.2em;color:var(--muted)}.profile h2::before,.profile h2::after{content:"";flex:1;height:1px;background:var(--line)}
 .profile ul{list-style:none;margin:0;padding:0}.profile li{display:flex;gap:16px;padding:18px 0;border-bottom:1px solid var(--line)}.profile li:last-child{border:0}
-.profile li i{display:grid;place-items:center;flex:none;width:42px;height:42px;border-radius:12px;background:var(--brand);color:var(--gold)}.profile li b{display:block}.profile li span{color:var(--muted)}
+.profile li i{display:grid;place-items:center;flex:none;width:42px;height:42px;border-radius:12px;background:var(--brand);color:#fff}.profile li b{display:block}.profile li span{color:var(--muted)}
 .profile footer{padding:16px;text-align:center;font-size:12px;color:var(--muted);background:#f6f8f7;border-top:1px solid var(--line)}
 @media(max-width:560px){.about{padding:20px 12px 48px}.profile h1{font-size:27px}.profile section{padding:24px 20px 4px}}
 @media(prefers-reduced-motion:reduce){.about-links a:hover{transform:none}}
