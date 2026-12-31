@@ -3,7 +3,8 @@ import Icon from './Icon.jsx'
 const DATA = [
   ['protect', 'On your device', 'Most tools run in your browser, so those files are not uploaded.'],
   ['summarise', 'AI tools', 'Document text, and page images for scans, is sent to Google.'],
-  ['ai-connect', 'AI app uploads', 'Files are stored online, and access to them ends after an hour.']
+  ['ai-connect', 'AI app uploads', 'Files are stored online, and access to them ends after an hour.'],
+  ['number', 'Usage counts', 'Anonymous page views show which tools are used. File names and contents are never included.']
 ]
 
 export default function About() {

@@ -12,6 +12,7 @@
 <canvas id="qtcanvas" style="display:none"></canvas>
 <script type="module">
 import { ZetaHelperMain } from './zetaHelper.js'
+import { LOWA_BASE } from './config.js'
 const input = document.getElementById('file'), status = document.getElementById('status')
 const say = text => { status.textContent = text }
 const FILTERS = { xls: 'calc_pdf_Export', xlsx: 'calc_pdf_Export', ods: 'calc_pdf_Export', ppt: 'impress_pdf_Export', pptx: 'impress_pdf_Export', odp: 'impress_pdf_Export' }
@@ -66,7 +67,7 @@ if ('serviceWorker' in navigator) {
 
 if (!crossOriginIsolated) input.disabled = true, say('This page is missing its security headers, so LibreOffice can’t start. Check vercel.json was deployed.')
 else {
-  office = new ZetaHelperMain('thread.js', { threadJsType: 'module', wasmPkg: 'url:/lowa/' })
+  office = new ZetaHelperMain('thread.js', { threadJsType: 'module', wasmPkg: 'url:' + (LOWA_BASE || '/lowa/') })
   office.start(() => {
     office.thrPort.onmessage = ({ data }) => {
       if (data.cmd === 'ready') { loaded = true; if (!queue.length) return ready('Choose a file.'); input.disabled = true; return next() }

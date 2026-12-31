@@ -14,6 +14,18 @@ A browser-based PDF toolkit built with React and Vite. Most tools run on your ow
 
 Some conversions are simpler than in desktop software. Check important output before relying on it.
 
+## Also included
+
+- **History:** AI chats and tool activity, saved only in your browser, with search, export and clear.
+- **Camera:** capture several pages with the back or front camera, then crop and straighten.
+- **Conversions:** Word and editable PowerPoint keep fonts, colours and positions, with graphics as a background. Excel keeps text styles and number formats. Tables in Word are not real Word tables.
+
+## Limits and usage
+
+- The API routes have a simple per-visitor limit. Also add a Vercel Firewall rate limit and a Gemini spending limit.
+- To save bandwidth, host the LibreOffice files on your own storage and set the address in `public/office/config.js`. The storage must send CORS headers and `Cross-Origin-Resource-Policy: cross-origin`.
+- For usage statistics, enable **Web Analytics** in the Vercel project.
+
 ## Run locally
 
 ```bash

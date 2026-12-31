@@ -91,11 +91,9 @@ export async function extractBatch(files, o, onProgress) {
     try { rows.push({ file: f.name, ...JSON.parse(await runAi('extract', f.text, o, [])) }) }
     catch (e) { rows.push({ file: f.name, error: e.message }) }
   }
-  const XLSX = await import('xlsx')
-  const book = XLSX.utils.book_new()
-  const flat = rows.map(r => Object.fromEntries(Object.entries(r).map(([k, v]) => [k, v && typeof v === 'object' ? JSON.stringify(v) : v])))
-  XLSX.utils.book_append_sheet(book, XLSX.utils.json_to_sheet(flat), 'Data')
-  return new Uint8Array(XLSX.write(book, { type: 'array', bookType: 'xlsx' }))
+  const { plainWorkbook } = await import('./sheets.js')
+  const columns = [...new Set(flat.flatMap(Object.keys))]
+  return plainWorkbook([{ name: 'Data', rows: [columns, ...flat.map(r => columns.map(k => r[k] ?? ''))] }])
 }
 
 export async function suggestRedactions(text, o) {

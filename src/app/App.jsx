@@ -1,15 +1,16 @@
-import { useEffect, useMemo, useState } from 'react'
+import { Suspense, lazy, useEffect, useMemo, useState } from 'react'
+import { Analytics } from '@vercel/analytics/react'
 import { useRoute } from './useRoute.js'
 import Navbar from '../components/Navbar.jsx'
 import Start from '../components/Start.jsx'
-import ToolPage from '../features/ToolPage.jsx'
-import About from '../components/About.jsx'
 import Footer from '../components/Footer.jsx'
-import HistoryPage from '../components/HistoryPage.jsx'
-import Home from '../components/Home.jsx'
 import History from '../components/History.jsx'
 import { cancel, warm } from '../services/client.js'
 import { DEFAULTS, GROUPS, ITEMS, TOOLS, fits, takesMany } from '../config/tools.js'
+const HistoryPage = lazy(() => import('../components/HistoryPage.jsx'))
+const About = lazy(() => import('../components/About.jsx'))
+const Home = lazy(() => import('../components/Home.jsx'))
+const ToolPage = lazy(() => import('../features/ToolPage.jsx'))
 
 export default function App() {
   const tool = useRoute()
@@ -56,7 +57,9 @@ export default function App() {
   }, [files, tool])
 
   return <>
+    <button className="skip" onClick={() => { const main = document.querySelector('main'); if (main) { main.tabIndex = -1; main.focus() } }}>Skip to content</button>
     <Navbar current={tool} onPick={key => { location.hash = key }} />
+    <Suspense fallback={<main><p className="hint">Loading…</p></main>}>
     {tool === 'history' ? <HistoryPage />
       : tool === 'about' ? <About />
       : tool === 'tools' ? <Home groups={GROUPS} items={ITEMS} />
@@ -64,6 +67,9 @@ export default function App() {
       : <div className="shell">
         <ToolPage key={tool} tool={tool} files={usable} onFiles={setFiles} model={model} onModel={setModel} onResult={remember} onNext={next} favourite={favs.includes(tool)} onFavourite={toggleFav} />
       </div>}
+    </Suspense>
     <Footer />
+    {/* anonymous page-view counts per tool; never file names or contents */}
+    <Analytics route={`/${tool}`} path={`/${tool}`} />
   </>
 }

@@ -16,3 +16,9 @@ export async function workbook(tables, source) {
   })
   return new Uint8Array(await book.xlsx.writeBuffer())
 }
+
+export async function plainWorkbook(sheets) {
+  const book = new ExcelJS.Workbook()
+  for (const { name, rows } of sheets) book.addWorksheet(name).addRows(rows)
+  return new Uint8Array(await book.xlsx.writeBuffer())
+}

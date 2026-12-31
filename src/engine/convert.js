@@ -49,13 +49,12 @@ export async function run(tool, files, o) {
   const pages = parsePages(o.pages, doc.countPages()).map(i => doc.loadPage(i))
 
   if (tool === 'ocrxlsx') { // o.ocrCells holds OCR results for pages without text
-    const XLSX = await import('xlsx')
-    const book = XLSX.utils.book_new()
-    pages.forEach((p, i) => {
+    const { plainWorkbook } = await import('../services/sheets.js')
+    const sheets = pages.map((p, i) => {
       const found = o.ocrCells[i] ?? content(p).flat()
-      XLSX.utils.book_append_sheet(book, XLSX.utils.aoa_to_sheet(found.length ? toRows(found) : []), `Page ${i + 1}`)
+      return { name: `Page ${i + 1}`, rows: found.length ? toRows(found) : [] }
     })
-    return [{ name: `${stem}.xlsx`, data: new Uint8Array(XLSX.write(book, { type: 'array', bookType: 'xlsx' })) }]
+    return [{ name: `${stem}.xlsx`, data: await plainWorkbook(sheets) }]
   }
   if (tool === 'scan') // pictures of the pages that have no text, for OCR
     return pages.map(p => content(p).length ? null : jpeg(p, +o.ocrDpi || 200))

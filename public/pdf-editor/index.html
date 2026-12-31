@@ -25,6 +25,7 @@
   #hint { color: var(--fg); opacity: .7; padding: 6px 2px 0; }
   #stage { overflow: auto; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 10px; }
   #page { position: relative; margin: 0 auto; box-shadow: 0 2px 10px rgba(0,0,0,.25); background: #fff; touch-action: none; user-select: none; }
+  @media (pointer: coarse) { #page { touch-action: pan-x pan-y pinch-zoom; } #page.drawing, #page .it { touch-action: none; } textarea.ed { min-height: 24px; } #bar button, #bar select { min-height: 40px; } }
   #bg { display: block; pointer-events: none; }
   #layer { position: absolute; inset: 0; }
   .hit { position: absolute; cursor: text; border-radius: 2px; }
@@ -84,6 +85,7 @@
   <span class="grow"></span>
   <button id="undo" title="Undo (Ctrl+Z)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 8H4V3"/><path d="M4 8a9 9 0 1 1-1 6"/></svg>Undo</button>
   <button id="redo" title="Redo (Ctrl+Y)" style="padding:6px 8px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 8h5V3"/><path d="M20 8a9 9 0 1 0 1 6"/></svg></button>
+  <button id="del" disabled title="Delete the selected text or object">Delete</button>
   <button id="discard">Discard</button>
   <button id="apply" class="primary">Apply</button>
 </div>
@@ -131,7 +133,8 @@ const TOOLS = [
   ['form', 'Form', ic('<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h4"/>'), 'Fill in the form fields directly on the page.'],
 ];
 const HINTS = Object.fromEntries(TOOLS.filter(Boolean).map((t) => [t[0], t[3]]));
-HINTS.edit += ' Shortcuts: Ctrl+Z/Y undo/redo, Ctrl+C/X/V copy/cut/paste, Ctrl+D duplicate, Ctrl+Alt+C/V copy/paste format, arrows nudge, Delete removes.';
+if (matchMedia('(pointer: coarse)').matches) HINTS.edit = 'Tap a line to edit it. Tap Delete to remove it, then Apply to save the change.';
+else HINTS.edit += ' Shortcuts: Ctrl+Z/Y undo/redo, Ctrl+C/X/V copy/cut/paste, Ctrl+D duplicate, Ctrl+Alt+C/V copy/paste format, arrows nudge, Delete removes.';
 
 let A = null, token = null, items = [], tool = 'edit', disp = 1, zoomF = 1, nextId = 1, editing = null, bgCtx = null;
 let sel = null, multi = new Set(), lineSel = new Set();            // primary id, selected item ids, selected (untouched) line ids
@@ -394,16 +397,40 @@ function ensureReplace(L) {
 // Taps are detected from pointer coordinates, not `click`: pointerdown redraws the layer, which removes the element under
 // the mouse, and the browser then never delivers a click. Editors open on pointerup so they keep focus.
 let skipClick = false, down = null, closedByTap = false, lastTap = { t: 0, x: 0, y: 0 };
+const delBtn = $('#del');
+const syncDelete = () => { delBtn.disabled = !(editing || hasSel()); };
+delBtn.addEventListener('pointerdown', (e) => e.preventDefault());        // keep the text box open
+delBtn.addEventListener('click', () => {
+  if (editing) { editing.value = ''; editing.blur(); }
+  else {
+    // an edited line that is deleted must stay blank, not return to the original text
+    for (const i of selectedItems()) if (i.type === 'replace') { i.text = ''; i.styled = true; multi.delete(i.id); }
+    removeSelection();
+  }
+  syncDelete();
+});
 page.addEventListener('pointerdown', (e) => {
   if (!A || e.button > 0) return;
   let t = e.target;
+  const origin = e.target;                     // touch events stay with this element, even after it is redrawn
   if (t.closest && t.closest('.aibar, .ff')) return;
   if (tool === 'form') return;
   if (!editing) window.focus();                 // so Ctrl+Z / Ctrl+C / Ctrl+V reach this frame
   lastPt = toPt(e);
   skipClick = false; closedByTap = false;
   if (editing) { if (t === editing) return; editing.blur(); closedByTap = true; t = document.elementFromPoint(e.clientX, e.clientY) || t; }
-  down = { x: e.clientX, y: e.clientY };
+  const touch = e.pointerType !== 'mouse';
+  down = { x: e.clientX, y: e.clientY, touch };
+  if (touch) {
+    const start = down;
+    origin.addEventListener('touchend', (ev) => {
+      const end = ev.changedTouches[0];
+      setTimeout(syncDelete, 0);
+      if (start.cancelled || !A || editing || Math.hypot(end.clientX - start.x, end.clientY - start.y) > 16) return;
+      finishTap({ clientX: end.clientX, clientY: end.clientY, pointerType: 'touch' });
+      if (editing) ev.preventDefault();       // stops the simulated mouse click from closing the text box
+    }, { once: true, passive: false });
+  }
   const p0 = toPt(e);
   if (tool === 'painter') { if (clip) startMarquee(p0, 'paint'); return; }
   if (tool === 'pen') { skipClick = true; return startPen(p0); }
@@ -416,7 +443,7 @@ page.addEventListener('pointerdown', (e) => {
     if (e.shiftKey) { skipClick = true; if (multi.has(it.id)) { multi.delete(it.id); sel = [...multi].pop() ?? null; } else { multi.add(it.id); sel = it.id; } syncControls(); return draw(); }
     if (!isSel(it.id)) selectOnly(it.id);
     syncControls();
-    if (it.type === 'replace') { draw(); return startMarquee(p0, 'select'); }          // a tap opens the editor, a drag selects
+    if (it.type === 'replace') { draw(); syncDelete(); if (!touch) startMarquee(p0, 'select'); return; }          // a tap opens the editor, a drag selects
     skipClick = true;
     if (t.classList.contains('rs')) return startResize(it, e);
     draw(); return startDrag(it, e);
@@ -424,16 +451,23 @@ page.addEventListener('pointerdown', (e) => {
   if (tool === 'highlight' || tool === 'cover') { skipClick = true; clearSel(); syncControls(); draw(); return startRubber(p0); }
   if (!e.shiftKey) clearSel();
   syncControls(); draw();
-  if (tool === 'edit') startMarquee(p0, 'select', e.shiftKey);
+  if (tool === 'edit' && !touch) startMarquee(p0, 'select', e.shiftKey);
+  syncDelete();
 });
+page.addEventListener('pointercancel', () => { if (down) down.cancelled = true; down = null; });            // the finger was scrolling
 window.addEventListener('pointerup', (e) => {
   const d = down; down = null;
+  setTimeout(syncDelete, 0);
   if (!d || !A || editing) return;
-  if (Math.hypot(e.clientX - d.x, e.clientY - d.y) > 4) return;      // it was a drag, not a tap
+  if (Math.hypot(e.clientX - d.x, e.clientY - d.y) > (d.touch ? 16 : 4)) return;      // it was a drag, not a tap
+  if (d.touch) return;                        // fingers are handled on touchend, which can raise the keyboard
+  finishTap(e);
+});
+function finishTap(e) {
   if (tool === 'painter') return paint(e);
   if (skipClick) {                                                    // tap on a text/note item: double tap edits it
     const it = itemAtEvent(e), now = Date.now();
-    if (it && (it.type === 'text' || it.type === 'note') && now - lastTap.t < 450 && Math.hypot(e.clientX - lastTap.x, e.clientY - lastTap.y) < 10) {
+    if (it && (it.type === 'text' || it.type === 'note') && now - lastTap.t < (e.pointerType === 'mouse' ? 450 : 1500) && Math.hypot(e.clientX - lastTap.x, e.clientY - lastTap.y) < 10) {
       lastTap.t = 0; return openEditor({ kind: it.type, item: it });
     }
     lastTap = { t: now, x: e.clientX, y: e.clientY }; return;
@@ -444,7 +478,7 @@ window.addEventListener('pointerup', (e) => {
   if (tool === 'edit') { const L = lineAt(pt); if (L) openEditor({ kind: 'replace', line: L }); }
   else if (tool === 'text' && !closedByTap) createText(pt);   // a tap that only closed a text box doesn't start another
   else if (tool === 'note' && !closedByTap) createNote(pt);
-});
+}
 
 function track(onMove, onUp) {
   const move = (e) => onMove(e), up = (e) => { window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', up); onUp?.(e); };
@@ -578,7 +612,7 @@ function openEditor({ kind, line, item }) {
   const finish = (save) => {
     if (done) return; done = true;
     if (save) commitFn(); else if (kind !== 'replace' && item.isNew) items = items.filter((i) => i !== item);
-    editing = null; aiBar = null; pendingAI = null; draw();
+    editing = null; aiBar = null; pendingAI = null; draw(); syncDelete();
   };
   ta.addEventListener('keydown', (e) => {
     e.stopPropagation();
@@ -587,7 +621,7 @@ function openEditor({ kind, line, item }) {
   });
   ta.addEventListener('blur', () => finish(true));
   editing = ta;
-  layer.append(ta); ta.focus(); ta.setSelectionRange(ta.value.length, ta.value.length);
+  layer.append(ta); ta.focus(); ta.setSelectionRange(ta.value.length, ta.value.length); syncDelete();
   if (aiEnabled) {
     aiBar = document.createElement('div'); aiBar.className = 'aibar';
     const top = parseFloat(ta.style.top) + (kind === 'replace' ? parseFloat(ta.style.height) : 30) + 4;
@@ -699,6 +733,7 @@ function setTool(t) {
   tool = t; clearSel(); draft = null;
   syncControls(); draw();
 }
+toolsEl.addEventListener('click', () => setTimeout(() => { page.classList.toggle('drawing', ['pen', 'shape', 'highlight', 'cover'].includes(tool)); syncDelete(); }, 0));
 toolsEl.addEventListener('click', (e) => {
   const b = e.target.closest('button.t'); if (!b || b.disabled) return;
   const t = b.dataset.tool;
@@ -890,6 +925,7 @@ document.addEventListener('paste', (e) => {
   items.push(it); selectOnly(it.id); syncControls(); draw();
 });
 let fmtClip = null;                             // Ctrl+Alt+C / Ctrl+Alt+V: copy and paste formatting
+document.addEventListener('keyup', () => syncDelete());
 document.addEventListener('keydown', (e) => {
   if (e.key === 'Escape' && !editing && tool === 'painter' && clip) { clip = null; return draw(); }
   if (editing || isField(e.target) || !A) return;

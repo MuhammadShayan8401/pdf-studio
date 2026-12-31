@@ -1,7 +1,11 @@
 // Vercel function: keeps GEMINI_API_KEY on the server
+import { limited } from './_lib/limit.js'
+
 const reply = (status, message) => Response.json({ error: { message } }, { status })
 
 export async function POST(request) {
+  const busy = limited(request, 'ai', 30)
+  if (busy) return busy
   const key = process.env.GEMINI_API_KEY
   if (!key) return reply(500, 'AI isn’t set up. Add GEMINI_API_KEY and restart or redeploy.')
   // blocks other websites using this from a browser; it does not stop scripts

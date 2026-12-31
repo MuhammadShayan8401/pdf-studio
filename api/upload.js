@@ -1,8 +1,11 @@
 // Lets the browser upload straight to Blob storage, with limits
+import { limited } from './_lib/limit.js'
 import { handleUpload } from '@vercel/blob/client'
 import { MAX_BYTES } from '../mcp/store.js'
 
 export async function POST(request) {
+  const busy = limited(request, 'upload', 20, 600000)
+  if (busy) return busy
   try {
     return Response.json(await handleUpload({
       request, body: await request.json(),
