@@ -83,3 +83,7 @@ Third-party components keep their own licences, including MuPDF (AGPL-3.0), zeta
 ## Author
 
 Muhammad Shayan Ahmed: [GitHub](https://github.com/MuhammadShayan8401) · [LinkedIn](https://www.linkedin.com/in/muhammad-shayan-ahmed8401)
+
+## Privacy policy
+
+See [PRIVACY.md](PRIVACY.md).
