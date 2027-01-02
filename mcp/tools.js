@@ -8,7 +8,10 @@ export function registerTools(server, { input, output, list, fileHelp }) {
 const file = z.string().describe(fileHelp)
 const pages = z.string().optional().describe('For example 1,3-5. Leave out for all pages')
 const reply = text => ({ content: [{ type: 'text', text }] })
-const tool = (name, description, inputSchema, handler) => server.registerTool(name, { description, inputSchema }, async args => {
+// hints let AI apps know which tools only read; the others save new files and never change originals
+const READ_ONLY = ['list_files', 'extract_text', 'form_fields']
+const hints = name => ({ readOnlyHint: READ_ONLY.includes(name), destructiveHint: false, idempotentHint: READ_ONLY.includes(name), openWorldHint: false })
+const tool = (name, description, inputSchema, handler) => server.registerTool(name, { description, inputSchema, annotations: hints(name) }, async args => {
   try { return reply(await handler(args)) }
   catch (e) { return { ...reply(e.message), isError: true } }
 })

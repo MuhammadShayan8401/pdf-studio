@@ -55,6 +55,8 @@ Copy `.env.example` to `.env.local`. Never commit it.
 ## MCP
 
 - Local: see [`mcp/README.md`](mcp/README.md).
+- `npm test` calls every MCP tool through a real MCP client.
+- The MCP tools don't read `GEMINI_API_KEY`; it is used only by the website's AI tools.
 - Public: connect your AI app to `https://YOUR-SITE/api/mcp` and upload files at `/share.html`.
 
 ## Privacy
