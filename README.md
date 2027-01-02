@@ -1,5 +1,9 @@
 # PDF Studio
 
+[![M8ven Verified](https://m8ven.ai/badge/mcp/muhammadshayan8401-pdf-studio-mftwg7?variant=verified&v=6dca3058f265eb71d1eeab76aab49c60)](https://m8ven.ai/mcp/muhammadshayan8401-pdf-studio-mftwg7?s=readme)
+
+
+
 A browser-based PDF toolkit built with React and Vite. Most tools run on your own device with MuPDF compiled to WebAssembly.
 
 ## Features
