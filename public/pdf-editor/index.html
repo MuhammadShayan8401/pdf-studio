@@ -26,6 +26,16 @@
   #stage { overflow: auto; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 10px; }
   #page { position: relative; margin: 0 auto; box-shadow: 0 2px 10px rgba(0,0,0,.25); background: #fff; touch-action: none; user-select: none; }
   @media (pointer: coarse) { #page { touch-action: pan-x pan-y pinch-zoom; } #page.drawing, #page .it { touch-action: none; } textarea.ed { min-height: 24px; } #bar button, #bar select { min-height: 40px; } }
+  /* one tidy row on phones, with the buttons used most first */
+  @media (pointer: coarse), (max-width: 700px) {
+    #bar { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; } #bar > *, #tools > * { flex: none; white-space: nowrap; }
+    #bar .sep, #bar .grow { display: none; } #apply { order: -4; } #pick { order: -3; } #del { order: -2; } #undo { order: -1; }
+  }
+  html.full body { height: 100vh; overflow: auto; padding: 0 10px; box-sizing: border-box; background: var(--panel); }
+  html.full #bar { position: sticky; top: 0; z-index: 40; background: var(--bg); margin: 0 -10px; padding: 8px 10px; box-shadow: 0 2px 8px rgba(0,0,0,.12); }
+  html.full #stage { overflow: visible; border: 0; }
+  #page.selecting, #page .hit.picked, #page .it.sel { touch-action: none; }
+  #pick[aria-pressed=true] { background: var(--accent); color: var(--on-accent); }
   #bg { display: block; pointer-events: none; }
   #layer { position: absolute; inset: 0; }
   .hit { position: absolute; cursor: text; border-radius: 2px; }
@@ -85,6 +95,7 @@
   <span class="grow"></span>
   <button id="undo" title="Undo (Ctrl+Z)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 8H4V3"/><path d="M4 8a9 9 0 1 1-1 6"/></svg>Undo</button>
   <button id="redo" title="Redo (Ctrl+Y)" style="padding:6px 8px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 8h5V3"/><path d="M20 8a9 9 0 1 0 1 6"/></svg></button>
+  <button id="pick" hidden aria-pressed="false" title="Swipe to select several, then drag to move">Select</button>
   <button id="del" disabled title="Delete the selected text or object">Delete</button>
   <button id="discard">Discard</button>
   <button id="apply" class="primary">Apply</button>
@@ -133,8 +144,8 @@ const TOOLS = [
   ['form', 'Form', ic('<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h4"/>'), 'Fill in the form fields directly on the page.'],
 ];
 const HINTS = Object.fromEntries(TOOLS.filter(Boolean).map((t) => [t[0], t[3]]));
-if (matchMedia('(pointer: coarse)').matches) HINTS.edit = 'Tap a line to edit it. Tap Delete to remove it, then Apply to save the change.';
-else HINTS.edit += ' Shortcuts: Ctrl+Z/Y undo/redo, Ctrl+C/X/V copy/cut/paste, Ctrl+D duplicate, Ctrl+Alt+C/V copy/paste format, arrows nudge, Delete removes.';
+if (matchMedia('(pointer: coarse)').matches) HINTS.edit = 'Tap a line to edit it. To select several, turn on Select, swipe over them, then drag to move or tap Delete.';
+else HINTS.edit += ' Drag selected lines to move them. Enter edits the selected line; Ctrl+A selects all; Ctrl+B/I bold and italic; T text, H highlight, C cover, P pen, N note, E edit. Shortcuts: Ctrl+Z/Y undo/redo, Ctrl+C/X/V copy/cut/paste, Ctrl+D duplicate, Ctrl+Alt+C/V copy/paste format, arrows nudge, Delete removes.';
 
 let A = null, token = null, items = [], tool = 'edit', disp = 1, zoomF = 1, nextId = 1, editing = null, bgCtx = null;
 let sel = null, multi = new Set(), lineSel = new Set();            // primary id, selected item ids, selected (untouched) line ids
@@ -399,6 +410,50 @@ function ensureReplace(L) {
 let skipClick = false, down = null, closedByTap = false, lastTap = { t: 0, x: 0, y: 0 };
 const delBtn = $('#del');
 const syncDelete = () => { delBtn.disabled = !(editing || hasSel()); };
+let selectMode = false;
+const pickBtn = $('#pick');
+pickBtn.hidden = !matchMedia('(pointer: coarse)').matches;
+pickBtn.addEventListener('click', () => {
+  selectMode = !selectMode;
+  if (editing) editing.blur();
+  if (selectMode) document.querySelector('button.t[data-tool="edit"]')?.click(); else { clearSel(); syncControls(); draw(); }
+  pickBtn.setAttribute('aria-pressed', selectMode); page.classList.toggle('selecting', selectMode);
+  syncDelete();
+});
+// moving text that is part of the page: blank the original and carry a copy of it
+function liftLines() {
+  const lines = [...lineSel].map((id) => A.lines[id]);
+  const edited = selectedItems().filter((i) => i.type === 'replace');
+  for (const i of edited) lines.push(A.lines[i.lineId]);
+  const keep = selectedItems().filter((i) => i.type !== 'replace').map((i) => i.id);
+  for (const L of lines) {
+    const r = ensureReplace(L);
+    if (!r.text) continue;
+    const n = { id: nextId++, type: 'text', x: L.origin[0], y: L.origin[1] - r.size * 0.95, text: r.text, size: r.size, color: r.color, flags: r.flags, font: r.font };
+    r.text = ''; r.styled = true; items.push(n); keep.push(n.id);
+  }
+  setSel(keep, []); syncControls(); draw(true);
+}
+function liftAndDrag(e) {
+  const p0 = toPt(e);
+  let group = null, orig = null;
+  track((ev) => {
+    const p = toPt(ev);
+    if (!group) {
+      if (Math.hypot(p[0] - p0[0], p[1] - p0[1]) * disp < 6) return;
+      dragging = true; liftLines(); group = selectedItems(); orig = new Map(group.map((g) => [g.id, geom(g)]));
+    }
+    for (const g of group) moveTo(g, orig.get(g.id), p[0] - p0[0], p[1] - p0[1]);
+    draw(true);
+  }, () => { if (group) { dragging = false; draw(); syncDelete(); } });
+}
+function toggleAt(e) {
+  const it = itemAtEvent(e), L = it ? null : lineAt(toPt(e));
+  const ids = new Set(multi), lines = new Set(lineSel);
+  if (it) ids.has(it.id) ? ids.delete(it.id) : ids.add(it.id);
+  else if (L) lines.has(L.id) ? lines.delete(L.id) : lines.add(L.id);
+  setSel([...ids], [...lines]); syncControls(); draw(); syncDelete();
+}
 delBtn.addEventListener('pointerdown', (e) => e.preventDefault());        // keep the text box open
 delBtn.addEventListener('click', () => {
   if (editing) { editing.value = ''; editing.blur(); }
@@ -436,6 +491,9 @@ page.addEventListener('pointerdown', (e) => {
   if (tool === 'pen') { skipClick = true; return startPen(p0); }
   if (tool === 'shape') { skipClick = true; return startShape(p0); }
   const el = t.closest && t.closest('.it');
+  // dragging something already selected moves the whole selection, page text included
+  if (tool === 'edit' && t.closest && (t.closest('.hit.picked') || (el && el.classList.contains('sel') && (lineSel.size || (multi.size > 1 && byId(+el.dataset.id)?.type === 'replace'))))) { page.setPointerCapture(e.pointerId); return liftAndDrag(e); }
+  if (selectMode && tool === 'edit' && !el) return startMarquee(p0, 'select', true);     // swipe adds to the selection
   if (el) {
     const it = byId(+el.dataset.id);
     if (!it) return;
@@ -446,7 +504,7 @@ page.addEventListener('pointerdown', (e) => {
     if (it.type === 'replace') { draw(); syncDelete(); if (!touch) startMarquee(p0, 'select'); return; }          // a tap opens the editor, a drag selects
     skipClick = true;
     if (t.classList.contains('rs')) return startResize(it, e);
-    draw(); return startDrag(it, e);
+    page.setPointerCapture(e.pointerId); draw(); return startDrag(it, e);
   }
   if (tool === 'highlight' || tool === 'cover') { skipClick = true; clearSel(); syncControls(); draw(); return startRubber(p0); }
   if (!e.shiftKey) clearSel();
@@ -464,6 +522,7 @@ window.addEventListener('pointerup', (e) => {
   finishTap(e);
 });
 function finishTap(e) {
+  if (selectMode && tool === 'edit') return toggleAt(e);
   if (tool === 'painter') return paint(e);
   if (skipClick) {                                                    // tap on a text/note item: double tap edits it
     const it = itemAtEvent(e), now = Date.now();
@@ -621,6 +680,11 @@ function openEditor({ kind, line, item }) {
   });
   ta.addEventListener('blur', () => finish(true));
   editing = ta;
+  if (kind === 'replace') {
+    // widen with the text, so its beginning never scrolls out of sight
+    const widen = () => { const need = ta.scrollWidth + 8; if (need > ta.offsetWidth) ta.style.width = need + 'px'; ta.scrollLeft = 0; };
+    ta.addEventListener('input', widen); setTimeout(widen, 0);
+  }
   layer.append(ta); ta.focus(); ta.setSelectionRange(ta.value.length, ta.value.length); syncDelete();
   if (aiEnabled) {
     aiBar = document.createElement('div'); aiBar.className = 'aibar';
@@ -767,6 +831,15 @@ $('#zoom').addEventListener('change', (e) => { zoomF = +e.target.value; if (A) l
 $('#undo').addEventListener('click', undo);
 $('#redo').addEventListener('click', redo);
 $('#discard').addEventListener('click', () => { items = []; clearSel(); syncControls(); draw(); });
+// the page around the editor asks for unapplied changes before it downloads or turns the page
+window.addEventListener('message', (e) => {
+  if (e.source !== parent || e.origin !== location.origin) return;
+  if (e.data.type === 'host:full') return void document.documentElement.classList.toggle('full', e.data.on);
+  if (e.data.type !== 'host:flush') return;
+  if (editing) editing.blur();
+  const pending = items.some((i) => !(i.type === 'replace' && !i.styled && i.text === i.orig));
+  if (pending) $('#apply').click(); else parent.postMessage({ type: 'host:nothing' }, location.origin);
+});
 $('#apply').addEventListener('click', () => {
   if (editing) editing.blur();
   const edits = items.filter((i) => !(i.type === 'replace' && !i.styled && i.text === i.orig)).map(({ id, lineId, isNew, styled, orig, ...rest }) => rest);
@@ -927,9 +1000,17 @@ document.addEventListener('paste', (e) => {
 let fmtClip = null;                             // Ctrl+Alt+C / Ctrl+Alt+V: copy and paste formatting
 document.addEventListener('keyup', () => syncDelete());
 document.addEventListener('keydown', (e) => {
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') { e.preventDefault(); $('#apply').click(); }
   if (e.key === 'Escape' && !editing && tool === 'painter' && clip) { clip = null; return draw(); }
   if (editing || isField(e.target) || !A) return;
   const mod = e.ctrlKey || e.metaKey, k = e.key.toLowerCase();
+  if (mod && (k === 'b' || k === 'i')) { const btn = $(k === 'b' ? '#bold' : '#ital'); if (!btn.hidden) { e.preventDefault(); btn.click(); } return; }
+  if (e.key === 'Enter' && lineSel.size === 1 && !multi.size) { e.preventDefault(); return openEditor({ kind: 'replace', line: A.lines[[...lineSel][0]] }); }
+  if (!mod && !e.altKey) {
+    const key = { e: 'edit', t: 'text', h: 'highlight', c: 'cover', p: 'pen', n: 'note' }[k];
+    const btn = key && document.querySelector('button.t[data-tool="' + key + '"]');
+    if (btn) { e.preventDefault(); return btn.click(); }
+  }
   if (mod && k === 'z') { e.preventDefault(); return e.shiftKey ? redo() : undo(); }
   if (mod && k === 'y') { e.preventDefault(); return redo(); }
   if (mod && k === 'd') { e.preventDefault(); const l = collectClip(); if (l.length) { clipItems = l; pasteClip(); } return; }
